@@ -51,6 +51,19 @@ necessary for most deployments.
 
     $ export VUE_APP_CLIENT_ID=0ffe5d26-6c66-4871-a6fa-593d9fa972b1
 
+For an Alerta 9.1 server configured with `AUTH_PROVIDER=cas`, expose the
+public CAS server URL to the web UI in `config.json`:
+
+```
+{
+    "endpoint": "https://alerta-api.example.com",
+    "cas_server": "https://cas.example.com/cas"
+}
+```
+
+It can instead be supplied at build time with `VUE_APP_CAS_SERVER`. The CAS
+server must accept the web UI login URL as a service callback.
+
 Quick Start
 -----------
 

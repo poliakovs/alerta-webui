@@ -84,10 +84,28 @@ export default {
   },
 
   getEnvironments(query: object) {
-    const config = {
-      params: query
+    const params = new URLSearchParams(query as any)
+    const environments: any[] = []
+
+    const getPage = (page: number): Promise<any> => {
+      const pageParams = new URLSearchParams(params)
+      pageParams.set('page', page.toString())
+
+      return api.get('/environments', {params: pageParams}).then(response => {
+        environments.push(...(response.environments || []))
+
+        if (response.more) {
+          return getPage(page + 1)
+        }
+
+        return {
+          ...response,
+          environments
+        }
+      })
     }
-    return api.get('/environments', config)
+
+    return getPage(1)
   },
   getServices(query: object) {
     const config = {

@@ -17,7 +17,7 @@
 
         <v-list-tile-action>
           <v-tooltip
-            v-if="profile.provider && profile.provider != 'basic'"
+            v-if="profile.provider && profile.provider != 'basic' && provider[profile.provider]"
             top
           >
             <v-icon slot="activator">
@@ -201,6 +201,7 @@ export default {
   data: () => ({
     provider: {
       basic: { icon: 'fas fa-id-card', text: 'BasicAuth' },
+      cas: { icon: 'fas fa-id-card', text: 'CAS' },
       ldap: { icon: 'fas fa-id-card', text: 'LDAP' },
       azure: { icon: 'fab fa-windows', text: 'Azure OAuth2' },
       cognito: { icon: 'fab fa-aws', text: 'Amazon Cognito' },

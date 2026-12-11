@@ -22,7 +22,10 @@
         <tr
           :style="{ 'background-color': severityColor(props.item.severity) }"
           class="hover-lighten"
+          tabindex="0"
           @click="selectItem(props.item)"
+          @keydown.enter="selectItem(props.item)"
+          @keydown.space.prevent="selectItem(props.item)"
         >
           <td
             class="text-no-wrap"
@@ -293,6 +296,7 @@
                 icon
                 small
                 class="btn--plain pa-0 ma-0"
+                :aria-label="$t('Open')"
                 @click.stop="takeAction(props.item.id, 'open')"
               >
                 <v-icon
@@ -308,6 +312,7 @@
                 icon
                 small
                 class="btn--plain pa-0 ma-0"
+                :aria-label="$t('Watch')"
                 @click.stop="watchAlert(props.item.id)"
               >
                 <v-icon
@@ -322,6 +327,7 @@
                 icon
                 small
                 class="btn--plain pa-0 ma-0"
+                :aria-label="$t('Unwatch')"
                 @click.stop="unwatchAlert(props.item.id)"
               >
                 <v-icon
@@ -337,6 +343,7 @@
                 icon
                 small
                 class="btn--plain pa-0 ma-0"
+                :aria-label="$t('Ack')"
                 @click.stop="ackAlert(props.item.id)"
               >
                 <v-icon
@@ -351,6 +358,7 @@
                 icon
                 small
                 class="btn--plain pa-0 ma-0"
+                :aria-label="$t('Unack')"
                 @click.stop="takeAction(props.item.id, 'unack')"
               >
                 <v-icon
@@ -366,6 +374,7 @@
                 icon
                 small
                 class="btn--plain pa-0 ma-0"
+                :aria-label="$t('Shelve')"
                 @click.stop="shelveAlert(props.item.id)"
               >
                 <v-icon
@@ -380,6 +389,7 @@
                 icon
                 small
                 class="btn--plain pa-0 ma-0"
+                :aria-label="$t('Unshelve')"
                 @click.stop="takeAction(props.item.id, 'unshelve')"
               >
                 <v-icon
@@ -395,6 +405,7 @@
                 icon
                 small
                 class="btn--plain pa-0 ma-0"
+                :aria-label="$t('Close')"
                 @click.stop="takeAction(props.item.id, 'close')"
               >
                 <v-icon
@@ -408,6 +419,7 @@
                 icon
                 small
                 class="btn--plain pa-0 ma-0"
+                :aria-label="$t('Delete')"
                 @click.stop="deleteAlert(props.item.id)"
               >
                 <v-icon
@@ -440,6 +452,7 @@
                   icon
                   small
                   class="btn--plain pa-0 ma-0"
+                  :aria-label="$t('More')"
                 >
                   <v-icon small>
                     more_vert
@@ -821,5 +834,20 @@ div.action-buttons {
 
 tr:hover div.action-buttons {
   opacity: 1;
+}
+
+tr:focus-within div.action-buttons {
+  opacity: 1;
+}
+
+.alert-table tr:focus {
+  outline: 2px solid var(--v-primary-base, #3f51b5);
+  outline-offset: -2px;
+}
+
+@media (hover: none) {
+  div.action-buttons {
+    opacity: 1;
+  }
 }
 </style>

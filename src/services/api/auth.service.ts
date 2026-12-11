@@ -1,6 +1,9 @@
 import api from './index'
 
 export default {
+  cas(ticket: string, service: string) {
+    return api.post('/auth/cas', {ticket, service})
+  },
   confirm(token: string) {
     return api.post(`/auth/confirm/${token}`, {})
   },

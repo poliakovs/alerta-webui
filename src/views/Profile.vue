@@ -279,6 +279,7 @@ export default {
   data: () => ({
     provider: {
       basic: { icon: 'fas fa-id-card', text: 'BasicAuth' },
+      cas: { icon: 'fas fa-id-card', text: 'CAS' },
       ldap: { icon: 'fas fa-id-card', text: 'LDAP' },
       azure: { icon: 'fab fa-windows', text: 'Azure OAuth2' },
       cognito: { icon: 'fab fa-aws', text: 'Amazon Cognito' },

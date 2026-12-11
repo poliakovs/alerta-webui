@@ -100,6 +100,34 @@
       </v-flex>
 
       <v-flex
+        v-else-if="$config.provider == 'cas'"
+        xs12
+        sm8
+        offset-xs0
+        offset-sm2
+      >
+        <div v-show="message && !error">
+          <p class="text-xs-center headline font-weight-medium">
+            {{ message }}
+          </p>
+          <div class="text-xs-center">
+            <v-progress-circular
+              indeterminate
+              color="primary"
+            />
+          </div>
+        </div>
+        <div v-show="error">
+          <p class="text-xs-center headline font-weight-medium">
+            {{ $t('UnspecifiedProblem') }}
+          </p>
+          <p class="text-xs-center subheading font-weight-medium">
+            {{ $t('Error') }}: {{ error }}
+          </p>
+        </div>
+      </v-flex>
+
+      <v-flex
         v-else
         xs12
         sm8
@@ -165,11 +193,48 @@ export default {
   created() {
     if (this.$config.provider == 'saml2') {
       this.authenticateUsingSAML()
+    } else if (this.$config.provider == 'cas') {
+      this.authenticateUsingCAS()
     } else if (this.authProvider) {
       this.authenticate()
     }
   },
   methods: {
+    casServiceUrl() {
+      const service = new URL(window.location.href)
+      service.searchParams.delete('ticket')
+      return service.toString()
+    },
+    authenticateUsingCAS() {
+      const ticket = this.$route.query.ticket
+      const service = window.sessionStorage.getItem('alerta-cas-service') || this.casServiceUrl()
+
+      if (ticket) {
+        this.message = 'Completing CAS authentication ...'
+        this.$store
+          .dispatch('auth/authenticateCas', {ticket, service})
+          .then(() => {
+            window.sessionStorage.removeItem('alerta-cas-service')
+            this.$router.push({path: this.$route.query.redirect || '/'})
+          })
+          .catch(error => {
+            this.error = error.response && error.response.data
+              ? error.response.data.message
+              : error.message
+          })
+        return
+      }
+
+      if (!this.$config.cas_server) {
+        this.error = 'CAS authentication requires the cas_server web UI setting.'
+        return
+      }
+
+      this.message = 'Redirecting to CAS ...'
+      window.sessionStorage.setItem('alerta-cas-service', service)
+      const casLoginUrl = `${this.$config.cas_server.replace(/\/$/, '')}/login`
+      window.location.assign(`${casLoginUrl}?service=${encodeURIComponent(service)}`)
+    },
     login() {
       let credentials = {
         username: this.username,

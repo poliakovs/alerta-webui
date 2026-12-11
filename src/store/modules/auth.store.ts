@@ -63,6 +63,14 @@ export function makeStore(vueAuth) {
             throw error
           })
       },
+      authenticateCas({commit, dispatch}, {ticket, service}) {
+        return AuthApi.cas(ticket, service)
+          .then(response => {
+            vueAuth.setToken(response)
+            commit('SET_AUTH', [vueAuth.getToken(), vueAuth.getPayload()])
+          })
+          .then(() => dispatch('getUserPrefs', {}, {root: true}))
+      },
       setToken({commit, dispatch}, token) {
         vueAuth.setToken(token)
         commit('SET_AUTH', [token, vueAuth.getPayload()])

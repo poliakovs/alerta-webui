@@ -3,6 +3,7 @@ import {makeStore} from '@/store/modules/auth.store'
 jest.mock('@/services/api/auth.service', () => ({
   __esModule: true,
   default: {
+    cas: jest.fn(),
     confirm: jest.fn(),
     forgot: jest.fn(),
     reset: jest.fn()
@@ -188,6 +189,20 @@ describe('auth store', () => {
       await store.actions.authenticate({commit, dispatch}, 'github')
       expect(vueAuth.authenticate).toHaveBeenCalledWith('github')
       expect(commit).toHaveBeenCalledWith('SET_AUTH', ['new-token', expect.any(Object)])
+    })
+
+    it('authenticateCas exchanges a CAS ticket and sets auth state', async () => {
+      ;(AuthApi.cas as jest.Mock).mockResolvedValue({token: 'cas-token'})
+
+      await store.actions.authenticateCas(
+        {commit, dispatch},
+        {ticket: 'ST-123', service: 'https://alerta.example.com/login'}
+      )
+
+      expect(AuthApi.cas).toHaveBeenCalledWith('ST-123', 'https://alerta.example.com/login')
+      expect(vueAuth.setToken).toHaveBeenCalledWith({token: 'cas-token'})
+      expect(commit).toHaveBeenCalledWith('SET_AUTH', ['new-token', expect.any(Object)])
+      expect(dispatch).toHaveBeenCalledWith('getUserPrefs', {}, {root: true})
     })
 
     it('setToken directly sets token and loads prefs', () => {

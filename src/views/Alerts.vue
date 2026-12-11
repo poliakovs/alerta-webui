@@ -159,10 +159,8 @@
 <script>
 import AlertList from '@/components/AlertList.vue'
 
-import moment from 'moment'
-import { ExportToCsv } from 'export-to-csv'
+import {download, generateCsv, mkConfig} from 'export-to-csv'
 import utils from '@/common/utils'
-import i18n from '@/plugins/i18n'
 
 export default {
   components: {
@@ -407,25 +405,27 @@ export default {
       const options = {
         fieldSeparator: ',',
         filename: `Alerts_${this.filter.environment || 'ALL'}`,
-        quoteStrings: '"',
+        quoteStrings: true,
         decimalSeparator: 'locale',
         showLabels: true,
         useTextFile: false,
         useBom: true,
         useKeysAsHeaders: true,
       }
-      let attrs = {}
-      data.map(d => Object.keys(d.attributes).forEach((attr) => attrs['attributes.'+attr] = d.attributes[attr]))
-
-      const csvExporter = new ExportToCsv(options)
-      csvExporter.generateCsv(data.map(({ correlate, service, tags, attributes, rawData, history, ...item }) => ({
+      const csvConfig = mkConfig(options)
+      const rows = data.map(({correlate, service, tags, attributes, rawData, history, ...item}) => ({
         correlate: correlate.join(','),
         service: service.join(','),
         tags: tags.join(','),
-        ...attrs,
+        ...Object.keys(attributes || {}).reduce((attrs, attribute) => {
+          attrs[`attributes.${attribute}`] = attributes[attribute]
+          return attrs
+        }, {}),
         ...item,
         rawData: rawData ? rawData.toString() : ''
-      })))
+      }))
+
+      download(csvConfig)(generateCsv(csvConfig)(rows))
     }
   }
 }

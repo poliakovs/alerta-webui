@@ -13,6 +13,7 @@ const state = {
   email_verification: false,
 
   client_id: null,
+  cas_server: null,
   github_url: 'https://github.com',
   gitlab_url: 'https://gitlab.com',
   keycloak_realm: null,
