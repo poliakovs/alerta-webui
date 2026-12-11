@@ -152,17 +152,21 @@
           @change="submitSearch"
           @click:clear="clearSearch"
         >
-          <template #append-outer>
+          <template #append>
             <v-tooltip
               bottom
             >
               <template #activator="{ props }">
-                <v-icon
+                <v-btn
                   v-bind="props"
-                  @click="saveSearch"
+                  icon
+                  size="small"
+                  variant="text"
+                  :aria-label="$t('Save')"
+                  @click.stop="saveSearch"
                 >
-                  push_pin
-                </v-icon>
+                  <v-icon>push_pin</v-icon>
+                </v-btn>
               </template>
               <span>{{ $t('Save') }}</span>
             </v-tooltip>
