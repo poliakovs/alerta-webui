@@ -22,16 +22,18 @@
                     :key="copyIconText"
                     right
                   >
-                    <v-text-field
-                      v-if="editedItem.key"
-                      slot="activator"
-                      v-model="editedItem.key"
-                      :label="$t('APIKey')"
-                      readonly
-                      monospace
-                      append-icon="content_copy"
-                      @click:append="clipboardCopy(editedItem.key)"
-                    />
+                    <template #activator="{ props }">
+                      <v-text-field
+                        v-if="editedItem.key"
+                        v-bind="props"
+                        v-model="editedItem.key"
+                        :label="$t('APIKey')"
+                        readonly
+                        monospace
+                        append-icon="content_copy"
+                        @click:append="clipboardCopy(editedItem.key)"
+                      />
+                    </template>
                     <span>{{ copyIconText }}</span>
                   </v-tooltip>
                 </v-flex>
@@ -103,13 +105,15 @@
                     full-width
                     min-width="290px"
                   >
-                    <v-text-field
-                      slot="activator"
-                      v-model="pickerDate"
-                      :label="$t('Expires')"
-                      prepend-icon="event"
-                      readonly
-                    />
+                    <template #activator="{ props }">
+                      <v-text-field
+                        v-bind="props"
+                        v-model="pickerDate"
+                        :label="$t('Expires')"
+                        prepend-icon="event"
+                        readonly
+                      />
+                    </template>
                     <v-date-picker
                       v-model="pickerDate"
                       :min="new Date().toISOString().slice(0, 10)"
@@ -151,40 +155,35 @@
     </v-dialog>
 
     <v-card>
-      <v-card-title class="title">
-        {{ $t('APIKeys') }}
-        <v-spacer />
+      <v-card-title class="api-key-toolbar">
+        <span class="title">{{ $t('APIKeys') }}</span>
         <v-btn-toggle
           v-model="status"
-          class="transparent"
+          class="key-status-toggle transparent"
           multiple
         >
           <v-btn
             value="active"
-            flat
+            icon
+            variant="text"
+            :title="$t('Active')"
+            :aria-label="$t('Active')"
           >
-            <v-tooltip bottom>
-              <v-icon slot="activator">
-                check_circle
-              </v-icon>
-              <span>{{ $t('Active') }}</span>
-            </v-tooltip>
+            <v-icon>check_circle</v-icon>
           </v-btn>
           <v-btn
             value="expired"
-            flat
+            icon
+            variant="text"
+            :title="$t('Expired')"
+            :aria-label="$t('Expired')"
           >
-            <v-tooltip bottom>
-              <v-icon slot="activator">
-                error_outline
-              </v-icon>
-              <span>{{ $t('Expired') }}</span>
-            </v-tooltip>
+            <v-icon>error_outline</v-icon>
           </v-btn>
         </v-btn-toggle>
-        <v-spacer />
         <v-text-field
           v-model="search"
+          class="api-key-search"
           append-icon="search"
           :label="$t('Search')"
           single-line
@@ -197,7 +196,7 @@
         :items="keys"
         :rows-per-page-items="rowsPerPageItems"
         :pagination.sync="pagination"
-        class="px-2"
+        class="api-key-table px-2"
         :search="search"
         :loading="isLoading"
         must-sort
@@ -215,14 +214,16 @@
               :key="copyIconText"
               top
             >
-              <v-icon
-                slot="activator"
-                :value="props.item.key"
-                style="font-size: 16px;"
-                @click="clipboardCopy(props.item.key)"
-              >
-                content_copy
-              </v-icon>
+              <template #activator="{ props: tooltipProps }">
+                <v-icon
+                  v-bind="tooltipProps"
+                  :value="props.item.key"
+                  style="font-size: 16px;"
+                  @click="clipboardCopy(props.item.key)"
+                >
+                  content_copy
+                </v-icon>
+              </template>
               <span>{{ copyIconText }}</span>
             </v-tooltip>
           </td>
@@ -231,26 +232,30 @@
               v-if="!isExpired(props.item.expireTime)"
               top
             >
-              <v-icon
-                slot="activator"
-                color="primary"
-                small
-              >
-                check_circle
-              </v-icon>
+              <template #activator="{ props: tooltipProps }">
+                <v-icon
+                  v-bind="tooltipProps"
+                  color="primary"
+                  small
+                >
+                  check_circle
+                </v-icon>
+              </template>
               <span>{{ $t('Active') }}</span>
             </v-tooltip>
             <v-tooltip
               v-if="isExpired(props.item.expireTime)"
               top
             >
-              <v-icon
-                slot="activator"
-                color="error"
-                small
-              >
-                error_outline
-              </v-icon>
+              <template #activator="{ props: tooltipProps }">
+                <v-icon
+                  v-bind="tooltipProps"
+                  color="error"
+                  small
+                >
+                  error_outline
+                </v-icon>
+              </template>
               <span>{{ $t('Expired') }}</span>
             </v-tooltip>
           </td>
@@ -544,6 +549,38 @@ export default {
 </script>
 
 <style>
+.api-key-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.key-status-toggle {
+  flex: 0 0 auto;
+}
+
+.key-status-toggle .v-btn {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  background: transparent !important;
+}
+
+.api-key-search {
+  flex: 1 1 280px;
+  min-width: 220px;
+}
+
+.api-key-table .v-table__wrapper {
+  overflow-x: auto;
+}
+
+.api-key-table table {
+  width: max-content;
+  min-width: 100%;
+}
+
 input[monospace],
 td[monospace] {
   font-family: SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier,
