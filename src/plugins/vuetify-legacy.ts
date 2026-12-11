@@ -1,7 +1,7 @@
 import * as VueRuntime from 'vue'
 import * as components from 'vuetify/components'
 
-const {cloneVNode, defineComponent, Fragment, h} = VueRuntime as any
+const {cloneVNode, defineComponent, Fragment, h, ref} = VueRuntime as any
 
 const LegacyContainer = defineComponent({
   name: 'LegacyContainer',
@@ -149,6 +149,8 @@ export const LegacyDataTable = defineComponent({
   name: 'LegacyDataTable',
   inheritAttrs: false,
   setup(_props, {attrs, slots}) {
+    const allItemsSelected = ref(false)
+
     return () => {
       const pagination: any = attrs.pagination || {}
       const headers = ((attrs.headers as any[]) || []).map(header => ({
@@ -169,6 +171,8 @@ export const LegacyDataTable = defineComponent({
       }
       const hideActions = attrs.hideActions ?? attrs['hide-actions']
       const Table = hasTotalItems ? components.VDataTableServer : components.VDataTable
+      const legacyPageSize = (itemsPerPage: number) =>
+        hasTotalItems && itemsPerPage === -1 ? Math.max(totalItems, 1) : itemsPerPage
       const updatePagination = (changes: any) => {
         const update = (attrs['onUpdate:pagination'] || attrs.onUpdatePagination) as any
         update?.({...pagination, ...changes})
@@ -180,7 +184,7 @@ export const LegacyDataTable = defineComponent({
         itemValue: attrs.itemKey || attrs['item-key'] || 'id',
         modelValue: attrs.modelValue || attrs.value || [],
         returnObject: true,
-        itemsPerPage: pagination.rowsPerPage || 20,
+        itemsPerPage: allItemsSelected.value ? -1 : pagination.rowsPerPage || 20,
         itemsPerPageOptions,
         hideDefaultFooter: hideActions != null && hideActions !== false,
         page: pagination.page || 1,
@@ -193,7 +197,8 @@ export const LegacyDataTable = defineComponent({
           update?.(value)
         },
         'onUpdate:itemsPerPage': (itemsPerPage: number) => {
-          updatePagination({page: 1, rowsPerPage: itemsPerPage})
+          allItemsSelected.value = itemsPerPage === -1
+          updatePagination({page: 1, rowsPerPage: legacyPageSize(itemsPerPage)})
         },
         'onUpdate:page': (page: number) => updatePagination({page}),
         'onUpdate:sortBy': (sortBy: any[]) => updatePagination({
@@ -201,9 +206,10 @@ export const LegacyDataTable = defineComponent({
           descending: sortBy?.[0]?.order === 'desc'
         }),
         'onUpdate:options': (options: any) => {
+          allItemsSelected.value = options.itemsPerPage === -1
           updatePagination({
-            page: options.page,
-            rowsPerPage: options.itemsPerPage,
+            page: options.itemsPerPage === -1 ? 1 : options.page,
+            rowsPerPage: legacyPageSize(options.itemsPerPage),
             sortBy: options.sortBy?.[0]?.key || pagination.sortBy,
             descending: options.sortBy?.[0]?.order === 'desc'
           })

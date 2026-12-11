@@ -45,6 +45,15 @@ describe('LegacyDataTable', () => {
       page: 1,
       rowsPerPage: 50
     })
+
+    table.vm.$emit('update:itemsPerPage', -1)
+    await wrapper.vm.$nextTick()
+
+    expect(updatePagination).toHaveBeenLastCalledWith(expect.objectContaining({
+      page: 1,
+      rowsPerPage: 125
+    }))
+    expect(table.props('itemsPerPage')).toBe(-1)
   })
 
   it('wraps legacy table cells in one row per item', () => {
