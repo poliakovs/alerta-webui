@@ -31,6 +31,7 @@ describe('LegacyDataTable', () => {
         pagination: {page: 2, rowsPerPage: 20},
         'total-items': 125,
         'rows-per-page-items': [10, 20, 50, 100],
+        'select-all': true,
         'onUpdate:pagination': updatePagination
       },
       global: {plugins: [vuetify]}
@@ -39,6 +40,7 @@ describe('LegacyDataTable', () => {
     const table = wrapper.findComponent({name: 'VDataTableServer'})
     expect(table.exists()).toBe(true)
     expect(table.props('itemsLength')).toBe(125)
+    expect(table.props('showSelect')).toBe(true)
     expect(table.props('itemsPerPageOptions')).toEqual([10, 20, 50, 100, -1])
     expect(table.props('headers')).toEqual([
       {text: 'Event', title: 'Event', value: 'event', key: 'event'}
@@ -135,12 +137,15 @@ describe('LegacyDialog', () => {
 
 describe('LegacyTabs', () => {
   it('selects the first legacy tab when its model is null', async () => {
+    const onInput = jest.fn()
     const wrapper = mount(LegacyTabs, {
-      attrs: {value: null},
+      attrs: {value: null, onInput},
       slots: {
         default: () => [
           h(VTab, null, () => 'Details'),
-          h(LegacyTabItem, null, () => h('div', 'Detail content'))
+          h(LegacyTabItem, null, () => h('div', 'Detail content')),
+          h(VTab, null, () => 'History'),
+          h(LegacyTabItem, null, () => h('div', 'History content'))
         ]
       },
       global: {plugins: [vuetify]}
@@ -151,5 +156,13 @@ describe('LegacyTabs', () => {
     expect(wrapper.findComponent({name: 'VTabs'}).props('modelValue')).toBe(0)
     expect(wrapper.findComponent({name: 'VWindow'}).props('modelValue')).toBe(0)
     expect(wrapper.text()).toContain('Detail content')
+
+    await wrapper.findAllComponents(VTab)[1].trigger('click')
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.findComponent({name: 'VTabs'}).props('modelValue')).toBe(1)
+    expect(wrapper.findComponent({name: 'VWindow'}).props('modelValue')).toBe(1)
+    expect(wrapper.text()).toContain('History content')
+    expect(onInput).toHaveBeenCalledWith(1)
   })
 })

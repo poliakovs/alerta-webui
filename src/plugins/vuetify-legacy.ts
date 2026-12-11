@@ -125,6 +125,8 @@ export const LegacyTabs = defineComponent({
   name: 'LegacyTabs',
   inheritAttrs: false,
   setup(_props, {attrs, slots}) {
+    const activeTab = ref(0)
+
     return () => {
       const children = flattenVNodes(slots.default?.() || [])
       const items = children.filter(child => {
@@ -134,13 +136,21 @@ export const LegacyTabs = defineComponent({
           (child?.props && ('reverse-transition' in child.props || 'reverseTransition' in child.props))
       })
       const tabs = children.filter(child => !items.includes(child))
-      const modelValue = attrs.modelValue ?? attrs.value ?? 0
+      const externalValue = attrs.modelValue ?? attrs.value
+      if (externalValue != null && externalValue !== activeTab.value) {
+        activeTab.value = externalValue
+      }
+      const modelValue = activeTab.value
       const updateModel = (attrs['onUpdate:modelValue'] || attrs.onInput) as any
+      const selectTab = (value: any) => {
+        activeTab.value = value
+        updateModel?.(value)
+      }
 
       const tabBar = h(components.VTabs as any, {
         ...attrs,
         modelValue,
-        'onUpdate:modelValue': updateModel
+        'onUpdate:modelValue': selectTab
       }, {default: () => tabs})
 
       if (!items.length) return tabBar
@@ -149,7 +159,7 @@ export const LegacyTabs = defineComponent({
         tabBar,
         h(components.VWindow as any, {
           modelValue,
-          'onUpdate:modelValue': updateModel
+          'onUpdate:modelValue': selectTab
         }, {default: () => items})
       ])
     }
@@ -194,6 +204,9 @@ export const LegacyDataTable = defineComponent({
         headers,
         itemValue: attrs.itemKey || attrs['item-key'] || 'id',
         modelValue: attrs.modelValue || attrs.value || [],
+        showSelect: Boolean(
+          attrs.showSelect ?? attrs['show-select'] ?? attrs.selectAll ?? attrs['select-all']
+        ),
         returnObject: true,
         itemsPerPage: allItemsSelected.value ? -1 : pagination.rowsPerPage || 20,
         itemsPerPageOptions,
