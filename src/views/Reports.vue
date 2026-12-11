@@ -31,10 +31,7 @@
       <top-standing />
     </v-card>
 
-    <report-filter
-      :value="sidesheet"
-      @close="sidesheet = false"
-    />
+    <report-filter v-model="sidesheet" />
   </div>
 </template>
 

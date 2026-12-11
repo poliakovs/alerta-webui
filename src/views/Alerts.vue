@@ -152,10 +152,7 @@
       </v-tab-item>
     </v-tabs-items>
 
-    <alert-list-filter
-      :value="sidesheet"
-      @close="sidesheet = false"
-    />
+    <alert-list-filter v-model="sidesheet" />
   </div>
 </template>
 

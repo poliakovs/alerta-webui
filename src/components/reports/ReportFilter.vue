@@ -1,12 +1,12 @@
 <template>
   <v-navigation-drawer
-    :value="sidesheet"
+    :model-value="modelValue"
     clipped
     disable-resize-watcher
     absolute
     hide-overlay
     width="300"
-    right
+    location="right"
   >
     <v-card tile>
       <v-toolbar
@@ -19,19 +19,13 @@
         </v-toolbar-title>
         <v-spacer />
         <v-toolbar-items />
-        <v-menu
-          bottom
-          right
-          offset-y
+        <v-btn
+          icon
+          :aria-label="$t('Close')"
+          @click="close"
         >
-          <v-btn
-            slot="activator"
-            icon
-            @click="close"
-          >
-            <v-icon>close</v-icon>
-          </v-btn>
-        </v-menu>
+          <v-icon>close</v-icon>
+        </v-btn>
       </v-toolbar>
 
       <v-container
@@ -321,13 +315,12 @@ import i18n from '@/plugins/i18n'
 
 export default {
   props: {
-    value: {
+    modelValue: {
       type: Boolean,
       default: false
     }
   },
-  data: vm => ({
-    sidesheet: vm.value,
+  data: () => ({
     active: null,
     pagination: {
       rowsPerPage: 10,
@@ -491,11 +484,6 @@ export default {
       }
     }
   },
-  watch: {
-    value(val) {
-      this.sidesheet = val
-    }
-  },
   created() {
     this.getEnvironments()
     if (this.$config.customer_views) {
@@ -557,7 +545,7 @@ export default {
       this.$store.dispatch('reports/resetFilter')
     },
     close() {
-      this.$emit('close')
+      this.$emit('update:modelValue', false)
     }
   }
 }
