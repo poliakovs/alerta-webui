@@ -1,7 +1,7 @@
 import '@/compat'
 import * as VueRuntime from 'vue'
 import {mount} from '@vue/test-utils'
-import {LegacyDataTable} from '@/plugins/vuetify-legacy'
+import {LegacyDataTable, LegacyDialog} from '@/plugins/vuetify-legacy'
 import vuetify from '@/plugins/vuetify'
 
 const {h} = VueRuntime as any
@@ -106,5 +106,23 @@ describe('LegacyDataTable', () => {
     expect(updatePagination).toHaveBeenCalledWith({page: 1, rowsPerPage: -1})
 
     wrapper.unmount()
+  })
+})
+
+describe('LegacyDialog', () => {
+  it('maps the legacy value/input model to Vuetify 3', async () => {
+    const onInput = jest.fn()
+    const wrapper = mount(LegacyDialog, {
+      attrs: {value: true, onInput},
+      global: {plugins: [vuetify]}
+    })
+
+    const dialog = wrapper.findComponent({name: 'VDialog'})
+    expect(dialog.props('modelValue')).toBe(true)
+
+    dialog.vm.$emit('update:modelValue', false)
+    await wrapper.vm.$nextTick()
+
+    expect(onInput).toHaveBeenCalledWith(false)
   })
 })

@@ -74,23 +74,34 @@ function legacyActivator(Target: any, name: string) {
     name,
     inheritAttrs: false,
     setup(_props, {attrs, slots}) {
-      return () => h(Target, attrs, {
-        ...slots,
-        activator: (slotProps: any) => {
-          const content = slots.activator?.({
-            ...slotProps,
-            attrs: slotProps.props,
-            on: {}
-          })
-          const children = Array.isArray(content) ? content : content ? [content] : []
-          return children.map(child => cloneVNode(child, slotProps.props, true))
-        }
-      })
+      return () => {
+        const targetProps: any = {...attrs}
+        const modelValue = attrs.modelValue ?? attrs.value
+        const updateModel = (attrs['onUpdate:modelValue'] || attrs.onInput) as any
+
+        delete targetProps.value
+        delete targetProps.onInput
+        if (modelValue !== undefined) targetProps.modelValue = modelValue
+        if (updateModel) targetProps['onUpdate:modelValue'] = updateModel
+
+        return h(Target, targetProps, {
+          ...slots,
+          activator: (slotProps: any) => {
+            const content = slots.activator?.({
+              ...slotProps,
+              attrs: slotProps.props,
+              on: {}
+            })
+            const children = Array.isArray(content) ? content : content ? [content] : []
+            return children.map(child => cloneVNode(child, slotProps.props, true))
+          }
+        })
+      }
     }
   })
 }
 
-const LegacyDialog = legacyActivator(components.VDialog, 'LegacyDialog')
+export const LegacyDialog = legacyActivator(components.VDialog, 'LegacyDialog')
 const LegacyMenu = legacyActivator(components.VMenu, 'LegacyMenu')
 const LegacyTooltip = legacyActivator(components.VTooltip, 'LegacyTooltip')
 
