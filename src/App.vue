@@ -217,7 +217,7 @@
         </v-tooltip>
 
         <v-menu
-          v-show="isLoggedIn"
+          v-if="isLoggedIn"
           v-model="menu"
           :close-on-content-click="false"
           :nudge-width="200"
@@ -425,7 +425,7 @@
         </v-tooltip>
 
         <v-menu
-          v-show="isLoggedIn"
+          v-if="isLoggedIn"
           v-model="menu"
           :close-on-content-click="false"
           :nudge-width="200"
