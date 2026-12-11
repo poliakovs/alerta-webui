@@ -1,10 +1,11 @@
 <template>
   <v-alert
-    v-model="show"
+    v-if="show"
     :type="banner.type"
     :icon="banner.icon"
-    dismissible
-    outline
+    closable
+    variant="outlined"
+    @click:close="close"
   >
     {{ banner.text }}
   </v-alert>

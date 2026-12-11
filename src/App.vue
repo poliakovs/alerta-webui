@@ -147,9 +147,9 @@
             <v-tooltip
               bottom
             >
-              <template #activator="{ on }">
+              <template #activator="{ props }">
                 <v-icon
-                  v-on="on"
+                  v-bind="props"
                   @click="saveSearch"
                 >
                   push_pin
@@ -165,13 +165,14 @@
           v-show="isLoggedIn"
         >
           <v-tooltip bottom>
-            <v-switch
-              slot="activator"
-              :input-value="isWatch"
-              hide-details
-              open-delay="3000"
-              @change="toggle('isWatch', $event)"
-            />
+            <template #activator="{ props }">
+              <v-switch
+                v-bind="props"
+                :model-value="isWatch"
+                hide-details
+                @update:model-value="toggle('isWatch', $event)"
+              />
+            </template>
             <span>{{ $t('Watch') }}</span>
           </v-tooltip>
         </div>
@@ -179,27 +180,30 @@
         <v-spacer class="hidden-sm-and-down" />
 
         <v-tooltip bottom>
-          <v-btn
-            v-show="isLoggedIn || !isAuthRequired || isAllowReadonly"
-            slot="activator"
-            icon
-            @click="toggleFullScreen"
-          >
-            <v-icon>{{ isFullscreen() ? 'fullscreen_exit' : 'fullscreen' }}</v-icon>
-          </v-btn>
+          <template #activator="{ props }">
+            <v-btn
+              v-show="isLoggedIn || !isAuthRequired || isAllowReadonly"
+              v-bind="props"
+              icon
+              @click="toggleFullScreen"
+            >
+              <v-icon>{{ isFullscreen() ? 'fullscreen_exit' : 'fullscreen' }}</v-icon>
+            </v-btn>
+          </template>
           <span>{{ $t('FullScreen') }}</span>
         </v-tooltip>
 
         <v-tooltip bottom>
-          <v-btn
-            v-show="isLoggedIn || !isAuthRequired || isAllowReadonly"
-            slot="activator"
-            icon
-          >
-            <v-icon @click="refresh">
-              refresh
-            </v-icon>
-          </v-btn>
+          <template #activator="{ props }">
+            <v-btn
+              v-show="isLoggedIn || !isAuthRequired || isAllowReadonly"
+              v-bind="props"
+              icon
+              @click="refresh"
+            >
+              <v-icon>refresh</v-icon>
+            </v-btn>
+          </template>
           <span>{{ $t('Refresh') }}</span>
         </v-tooltip>
 
@@ -210,24 +214,26 @@
           :nudge-width="200"
           offset-x
         >
-          <v-btn
-            slot="activator"
-            icon
-          >
-            <v-avatar
-              size="32px"
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              icon
             >
-              <img
-                v-if="avatar && !error"
-                :src="avatar"
-                @error="error = true"
+              <v-avatar
+                size="32px"
               >
-              <v-icon
-                v-else
-                v-text="navbar.signin.icon"
-              />
-            </v-avatar>
-          </v-btn>
+                <img
+                  v-if="avatar && !error"
+                  :src="avatar"
+                  @error="error = true"
+                >
+                <v-icon
+                  v-else
+                  v-text="navbar.signin.icon"
+                />
+              </v-avatar>
+            </v-btn>
+          </template>
 
           <profile-me
             v-if="profile"

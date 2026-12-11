@@ -77,7 +77,7 @@
       <v-tab
         v-for="env in environments"
         :key="env"
-        :href="'#tab-' + env"
+        :value="'tab-' + env"
         @click="setEnv(env)"
       >
         {{ env }}&nbsp;({{ environmentCounts[env] || 0 }})
@@ -96,13 +96,15 @@
         bottom
         left
       >
-        <v-btn
-          slot="activator"
-          flat
-          icon
-        >
-          <v-icon>more_vert</v-icon>
-        </v-btn>
+        <template #activator="{ props }">
+          <v-btn
+            v-bind="props"
+            flat
+            icon
+          >
+            <v-icon>more_vert</v-icon>
+          </v-btn>
+        </template>
 
         <v-list>
           <v-list-tile
@@ -127,27 +129,27 @@
       </v-menu>
 
       <span class="pr-2" />
-
-      <v-tabs-items
-        v-model="currentTab"
-      >
-        <v-tab-item
-          v-for="env in environments"
-          :key="env"
-          :value="'tab-' + env"
-          :transition="false"
-          :reverse-transition="false"
-        >
-          <keep-alive max="1">
-            <alert-list
-              v-if="env == filter.environment || env == 'ALL'"
-              :alerts="alertsByEnvironment"
-              @set-alert="setAlert"
-            />
-          </keep-alive>
-        </v-tab-item>
-      </v-tabs-items>
     </v-tabs>
+
+    <v-tabs-items
+      v-model="currentTab"
+    >
+      <v-tab-item
+        v-for="env in environments"
+        :key="env"
+        :value="'tab-' + env"
+        :transition="false"
+        :reverse-transition="false"
+      >
+        <keep-alive max="1">
+          <alert-list
+            v-if="env == filter.environment || env == 'ALL'"
+            :alerts="alertsByEnvironment"
+            @set-alert="setAlert"
+          />
+        </keep-alive>
+      </v-tab-item>
+    </v-tabs-items>
 
     <alert-list-filter
       :value="sidesheet"
