@@ -258,17 +258,20 @@
         <span class="hidden-xs-only">
           <v-btn
             v-show="!isLoggedIn && isSignupEnabled"
-            round
-            outline
             color="primary"
+            variant="outlined"
+            rounded="xl"
+            class="auth-button auth-signup-button"
             to="/signup"
           >
             {{ $t('SignUp') }}
           </v-btn>
           <v-btn
             v-show="!isLoggedIn"
-            round
             color="primary"
+            variant="elevated"
+            rounded="xl"
+            class="auth-button auth-login-button"
             to="/login"
           >
             {{ $t('LogIn') }}
@@ -863,6 +866,21 @@ export default {
 .logo {
   font-family: "Sonsie One", cursive;
   font-size: 26px;
+}
+
+.auth-button {
+  min-width: 100px !important;
+  height: 38px !important;
+  margin-left: 14px;
+  padding: 0 22px !important;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.auth-login-button {
+  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2),
+    0 6px 10px 0 rgba(0, 0, 0, 0.14) !important;
 }
 
 .v-navigation-drawer .legacy-list-tile {

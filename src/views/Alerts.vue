@@ -445,6 +445,23 @@ export default {
   white-space: nowrap;
 }
 
+.alerts > .v-tabs .v-tab {
+  min-height: 48px;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  color: rgba(var(--v-theme-on-surface), 0.6);
+}
+
+.alerts > .v-tabs .v-tab--selected {
+  color: rgba(var(--v-theme-on-surface), 0.87);
+}
+
+.alerts > .v-tabs .v-tab__slider {
+  color: #ffa726;
+  background-color: #ffa726;
+}
+
 .filter-active::after {
   background-color: rgb(255, 82, 82);
   border-radius: 50%;

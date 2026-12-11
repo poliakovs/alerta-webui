@@ -727,6 +727,28 @@ export default {
   padding: 0px 5px !important;
 }
 
+.alert-table .v-data-table__th {
+  height: 48px !important;
+  color: rgba(var(--v-theme-on-surface), 0.54) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+}
+
+.alert-table .v-data-table-header__content {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.alert-table .v-data-table__td {
+  font-size: 14px;
+}
+
+.alert-table .v-data-table-footer {
+  min-height: 52px;
+  color: rgba(var(--v-theme-on-surface), 0.6);
+  font-size: 13px;
+}
+
 .alert-table .v-table__wrapper {
   overflow-x: auto;
 }
