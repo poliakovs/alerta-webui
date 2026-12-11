@@ -57,7 +57,7 @@
       :items="heartbeats"
       :rows-per-page-items="rowsPerPageItems"
       :pagination.sync="pagination"
-      class="px-2"
+      class="px-2 heartbeat-table"
       :search="search"
       :loading="isLoading"
       must-sort
@@ -229,6 +229,14 @@ export default {
 </script>
 
 <style>
+.heartbeat-table tbody td {
+  white-space: nowrap;
+}
+
+.heartbeat-table .v-chip {
+  margin-inline-end: 4px;
+}
+
 .label {
   font-size: 13px;
   font-weight: bold;

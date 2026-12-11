@@ -153,6 +153,7 @@ export const LegacyDataTable = defineComponent({
       const pagination: any = attrs.pagination || {}
       const headers = ((attrs.headers as any[]) || []).map(header => ({
         ...header,
+        title: header.title || header.text || '',
         key: header.key || header.value
       }))
       const totalItemsValue = attrs.totalItems ?? attrs['total-items']
@@ -219,7 +220,11 @@ export const LegacyDataTable = defineComponent({
               }
             }
           })
-          return slots.items?.(legacySlotProps)
+          const content = slots.items?.(legacySlotProps)
+          const children = Array.isArray(content) ? content : content ? [content] : []
+          const hasLegacyRow = children.length === 1 && children[0]?.type === 'tr'
+
+          return hasLegacyRow ? children[0] : h('tr', null, children)
         },
         'no-data': () => slots['no-data']?.(),
         loading: () => slots.loading?.()

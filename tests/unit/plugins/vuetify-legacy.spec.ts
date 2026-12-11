@@ -1,7 +1,19 @@
 import '@/compat'
+import * as VueRuntime from 'vue'
 import {mount} from '@vue/test-utils'
 import {LegacyDataTable} from '@/plugins/vuetify-legacy'
 import vuetify from '@/plugins/vuetify'
+
+const {h} = VueRuntime as any
+
+;(globalThis as any).visualViewport = {
+  width: 1024,
+  height: 768,
+  offsetLeft: 0,
+  offsetTop: 0,
+  addEventListener: () => undefined,
+  removeEventListener: () => undefined
+}
 
 describe('LegacyDataTable', () => {
   it('maps server pagination and page-size updates to the legacy API', async () => {
@@ -22,6 +34,9 @@ describe('LegacyDataTable', () => {
     expect(table.exists()).toBe(true)
     expect(table.props('itemsLength')).toBe(125)
     expect(table.props('itemsPerPageOptions')).toEqual([10, 20, 50, 100])
+    expect(table.props('headers')).toEqual([
+      {text: 'Event', title: 'Event', value: 'event', key: 'event'}
+    ])
 
     table.vm.$emit('update:itemsPerPage', 50)
     await wrapper.vm.$nextTick()
@@ -30,5 +45,48 @@ describe('LegacyDataTable', () => {
       page: 1,
       rowsPerPage: 50
     })
+  })
+
+  it('wraps legacy table cells in one row per item', () => {
+    const wrapper = mount(LegacyDataTable, {
+      attrs: {
+        headers: [{text: 'Name', value: 'name'}],
+        items: [{id: 'one', name: 'First'}, {id: 'two', name: 'Second'}],
+        pagination: {page: 1, rowsPerPage: 20}
+      },
+      slots: {
+        items: ({item}: any) => h('td', item.name)
+      },
+      global: {plugins: [vuetify]}
+    })
+
+    const rows = wrapper.findAll('tbody tr')
+    expect(rows).toHaveLength(2)
+    expect(rows.map(row => row.text())).toEqual(['First', 'Second'])
+  })
+
+  it('opens the page-size selector with the configured choices', async () => {
+    const wrapper = mount(LegacyDataTable, {
+      attachTo: document.body,
+      attrs: {
+        headers: [{text: 'Name', value: 'name'}],
+        items: [{id: 'one', name: 'First'}],
+        pagination: {page: 1, rowsPerPage: 20},
+        'rows-per-page-items': [10, 20, 30, 40, 50]
+      },
+      slots: {
+        items: ({item}: any) => h('td', item.name)
+      },
+      global: {plugins: [vuetify]}
+    })
+
+    await wrapper.find('.v-data-table-footer .v-field').trigger('mousedown')
+    await wrapper.vm.$nextTick()
+
+    const choices = Array.from(document.body.querySelectorAll('.v-overlay--active .v-list-item-title'))
+      .map(item => item.textContent)
+    expect(choices).toEqual(['10', '20', '30', '40', '50'])
+
+    wrapper.unmount()
   })
 })
