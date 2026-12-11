@@ -72,7 +72,12 @@
             :class="[
               'text-no-wrap',
               textColor(props.item.severity),
-              {'value-cell': col == 'value', 'text-cell': col == 'text'}
+              {
+                'value-cell': col == 'value',
+                'text-cell': col == 'text',
+                'resource-cell': col == 'resource',
+                'service-cell': col == 'service'
+              }
             ]"
             :style="fontStyle"
           >
@@ -750,40 +755,54 @@ export default {
 }
 
 .alert-table .v-table__wrapper {
-  overflow-x: auto;
+  overflow-x: hidden;
 }
 
 .alert-table table {
-  width: max-content;
-  min-width: 100%;
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
 }
 
 .value-header {
   width: var(--value-width);
-  min-width: var(--value-width);
+  max-width: var(--value-width);
 }
 
 .value-cell {
   width: var(--value-width);
-  min-width: var(--value-width);
   max-width: var(--value-width);
+  overflow: hidden;
 }
 
 .text-header {
   width: var(--text-width);
-  min-width: var(--text-width);
+  max-width: var(--text-width);
 }
 
 .text-cell {
   width: var(--text-width);
-  min-width: var(--text-width);
   max-width: var(--text-width);
+  overflow: hidden;
+}
+
+.resource-cell {
+  width: 28%;
+  max-width: 520px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.service-cell {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .actions-header,
 .alert-actions-cell {
-  width: 210px;
-  min-width: 210px;
+  width: 190px;
+  overflow: hidden;
 }
 
 .comfortable table.v-table tbody td, table.v-table tbody th {

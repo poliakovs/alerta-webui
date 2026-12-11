@@ -884,13 +884,14 @@ export default {
 }
 
 .v-navigation-drawer .legacy-list-tile {
-  min-height: 56px !important;
-  padding: 0 16px !important;
+  min-height: 46px !important;
+  padding: 0 14px !important;
+  font-size: 14px;
 }
 
 .v-navigation-drawer .legacy-list-tile .v-list-item__content {
   display: grid !important;
-  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-columns: 40px minmax(0, 1fr);
   align-items: center;
   padding: 0 !important;
 }
@@ -904,6 +905,11 @@ export default {
 
 .v-navigation-drawer .legacy-list-tile__content {
   min-width: 0;
+  line-height: 1.25;
+}
+
+.v-navigation-drawer .legacy-list-tile .v-icon {
+  font-size: 22px !important;
 }
 
 .v-navigation-drawer .legacy-list-tile.v-list-item--active .legacy-list-tile__action {
