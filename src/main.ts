@@ -33,6 +33,10 @@ bootstrap.getConfig().then(config => {
   const router = createRouter(config.base_path)
 
   Vue.prototype.$config = config
+  // Vuex 3 installs through Vue 2's global mixin API, which does not inject
+  // $store into a Vue 3 compatibility app reliably. Keep the legacy store
+  // available until the application is migrated to Vuex 4/Pinia.
+  Vue.prototype.$store = store
   store.dispatch('updateConfig', config)
   store.dispatch('alerts/setFilter', config.filter)
   store.registerModule('auth', makeStore(vueAuth(config)))
