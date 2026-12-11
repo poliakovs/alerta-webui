@@ -95,6 +95,7 @@
       <v-menu
         bottom
         left
+        :min-width="220"
       >
         <template #activator="{ props }">
           <v-btn
@@ -106,7 +107,7 @@
           </v-btn>
         </template>
 
-        <v-list>
+        <v-list class="alerts-overflow-menu">
           <v-list-tile
             :disabled="!indicators.length"
             @click="showPanel = !showPanel"
@@ -436,6 +437,14 @@ export default {
 </script>
 
 <style>
+.alerts-overflow-menu {
+  min-width: 220px;
+}
+
+.alerts-overflow-menu .v-list-item {
+  white-space: nowrap;
+}
+
 .filter-active::after {
   background-color: rgb(255, 82, 82);
   border-radius: 50%;

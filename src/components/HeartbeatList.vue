@@ -1,50 +1,39 @@
 <template>
   <v-card>
-    <v-card-title class="title">
-      {{ $t('Heartbeats') }}
+    <v-card-title class="title heartbeat-toolbar">
+      <span>{{ $t('Heartbeats') }}</span>
       <v-spacer />
       <v-btn-toggle
         v-model="status"
-        class="transparent"
+        class="heartbeat-status-filter"
         multiple
       >
         <v-btn
           value="ok"
-          flat
+          variant="text"
+          :title="$t('OK')"
         >
-          <v-tooltip bottom>
-            <v-icon slot="activator">
-              check_circle
-            </v-icon>
-            <span>{{ $t('OK') }}</span>
-          </v-tooltip>
+          <v-icon>check_circle</v-icon>
         </v-btn>
         <v-btn
           value="slow"
-          flat
+          variant="text"
+          :title="$t('Slow')"
         >
-          <v-tooltip bottom>
-            <v-icon slot="activator">
-              access_time
-            </v-icon>
-            <span>{{ $t('Slow') }}</span>
-          </v-tooltip>
+          <v-icon>access_time</v-icon>
         </v-btn>
         <v-btn
           value="expired"
-          flat
+          variant="text"
+          :title="$t('Expired')"
         >
-          <v-tooltip bottom>
-            <v-icon slot="activator">
-              timer_off
-            </v-icon>
-            <span>{{ $t('Expired') }}</span>
-          </v-tooltip>
+          <v-icon>timer_off</v-icon>
         </v-btn>
       </v-btn-toggle>
       <v-spacer />
       <v-text-field
         v-model="search"
+        class="heartbeat-search"
         append-icon="search"
         :label="$t('Search')"
         single-line
@@ -229,6 +218,23 @@ export default {
 </script>
 
 <style>
+.heartbeat-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.heartbeat-status-filter {
+  flex: 0 0 auto;
+  background: transparent !important;
+}
+
+.heartbeat-search {
+  flex: 1 1 280px;
+  max-width: 480px;
+}
+
 .heartbeat-table tbody td {
   white-space: nowrap;
 }
