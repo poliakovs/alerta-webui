@@ -6,17 +6,23 @@
     <div v-if="!isKiosk">
       <v-navigation-drawer
         v-if="isLoggedIn || !isAuthRequired || isAllowReadonly"
-        v-model="drawer"
+        :model-value="drawer"
         :clipped="$vuetify.display.lgAndUp"
         disable-resize-watcher
         fixed
         app
+        @update:model-value="drawer = $event"
       >
         <v-toolbar
           :color="isDark ? '#616161' : '#eeeeee'"
           flat
         >
-          <v-toolbar-side-icon @click.stop="drawer = !drawer" />
+          <v-btn
+            icon
+            @click.stop="drawer = !drawer"
+          >
+            <v-icon>menu</v-icon>
+          </v-btn>
 
           <router-link
             to="/"
@@ -105,9 +111,12 @@
         flat
         class="mb-1"
       >
-        <v-toolbar-side-icon
+        <v-btn
+          icon
           @click.stop="drawer = !drawer"
-        />
+        >
+          <v-icon>menu</v-icon>
+        </v-btn>
 
         <router-link
           to="/"
