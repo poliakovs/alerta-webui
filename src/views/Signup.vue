@@ -3,10 +3,10 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from 'vue-property-decorator'
+import { Options, Vue } from 'vue-property-decorator'
 import UserSignup from '@/components/auth/UserSignup.vue'
 
-@Component({
+@Options({
   components: {
     UserSignup
   }

@@ -5,10 +5,12 @@ declare global {
   }
 }
 
+export let track = (_action: string, _params?: object) => {}
+
 const GoogleAnalytics = {
-  install(Vue, {trackingId, router}) {
+  install(app, {trackingId, router}) {
     if (!trackingId) {
-      Vue.prototype.$track = () => {}
+      track = () => {}
     } else {
       const script = document.createElement('script')
       script.async = true
@@ -23,7 +25,7 @@ const GoogleAnalytics = {
       gtag('js', new Date())
       gtag('config', trackingId)
 
-      Vue.prototype.$track = function (action: string, params?: object) {
+      track = function (action: string, params?: object) {
         gtag('event', action, params)
       }
 
@@ -31,6 +33,7 @@ const GoogleAnalytics = {
         gtag('config', trackingId, {page_path: to.fullPath})
       })
     }
+    app.config.globalProperties.$track = track
   }
 }
 

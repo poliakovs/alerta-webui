@@ -1,17 +1,12 @@
-import Vue from 'vue'
-import VueRouter, {RouterOptions} from 'vue-router'
-
-import {store} from '@/main'
+import {createRouter as createVueRouter, createWebHistory, Router} from 'vue-router'
+import {Store} from 'vuex'
 
 import Alerts from './views/Alerts.vue'
 import Alert from './views/Alert.vue'
 
-Vue.use(VueRouter)
-
-export function createRouter(basePath): VueRouter {
-  const router = new VueRouter({
-    mode: 'history',
-    base: basePath || process.env.BASE_URL,
+export function createRouter(basePath, store: Store<any>): Router {
+  const router = createVueRouter({
+    history: createWebHistory(basePath || process.env.BASE_URL),
     routes: [
       {
         path: '/alerts',
@@ -94,7 +89,10 @@ export function createRouter(basePath): VueRouter {
       {
         path: '/help',
         name: 'help',
-        component: () => window.open('https://docs.alerta.io/?utm_source=app', '_blank')
+        redirect: '/alerts',
+        beforeEnter: () => {
+          window.open('https://docs.alerta.io/?utm_source=app', '_blank')
+        }
       },
       {
         path: '/about',
@@ -139,7 +137,7 @@ export function createRouter(basePath): VueRouter {
         meta: {title: 'Logout'}
       },
       {
-        path: '*',
+        path: '/:pathMatch(.*)*',
         redirect: to => {
           // redirect hashbang mode links to HTML5 mode links
           if (to.fullPath.substr(0, 3) === '/#/') {
@@ -149,7 +147,7 @@ export function createRouter(basePath): VueRouter {
         }
       }
     ]
-  } as RouterOptions)
+  })
 
   // redirect users not logged in to /login if authentication enabled
   router.beforeEach((to, from, next) => {

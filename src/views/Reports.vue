@@ -41,6 +41,7 @@
 import TopOffenders from '@/components/reports/TopOffenders.vue'
 import TopFlapping from '@/components/reports/TopFlapping.vue'
 import TopStanding from '@/components/reports/TopStanding.vue'
+import ReportFilter from '@/components/reports/ReportFilter.vue'
 
 import i18n from '@/plugins/i18n'
 
@@ -49,7 +50,7 @@ export default {
     TopOffenders,
     TopFlapping,
     TopStanding,
-    ReportFilter: () => import('@/components/reports/ReportFilter.vue')
+    ReportFilter
   },
   data: () => ({
     sidesheet: false,

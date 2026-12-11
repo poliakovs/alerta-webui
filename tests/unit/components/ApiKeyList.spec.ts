@@ -1,19 +1,14 @@
 import {shallowMount} from '@vue/test-utils'
 import ApiKeyList from '@/components/ApiKeyList.vue'
-import Vue from 'vue'
-import Vuex, {Store} from 'vuex'
-import Vuetify from 'vuetify'
+import {createStore, Store} from 'vuex'
 import i18n from '@/plugins/i18n'
-
-Vue.config.silent = true
-Vue.use(Vuetify)
-Vue.use(Vuex as any)
+import vuetify from '@/plugins/vuetify'
 
 describe('ApiKeyList', () => {
   let store: Store<any>
 
   beforeEach(() => {
-    store = new Vuex.Store({
+    store = createStore({
       modules: {
         keys: {
           namespaced: true,
@@ -102,6 +97,7 @@ describe('ApiKeyList', () => {
   it('exposes API keys from the store', () => {
     const wrapper = shallowMount(ApiKeyList, {
       global: {
+        plugins: [store, i18n, vuetify],
         mocks: {
           $config: {customer_views: false},
           $store: store,

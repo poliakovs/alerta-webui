@@ -5,10 +5,10 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from 'vue-property-decorator'
+import { Options, Vue } from 'vue-property-decorator'
 import GroupList from '@/components/GroupList.vue'
 
-@Component({
+@Options({
   components: {
     GroupList
   }

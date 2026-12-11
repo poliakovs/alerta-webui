@@ -8,8 +8,14 @@ module.exports = {
     "^.+\\.tsx?$": "ts-jest",
     '^.+\\.jsx?$': 'babel-jest',
   },
+  transformIgnorePatterns: ["/node_modules/(?!vuetify/)"],
+  setupFiles: ["<rootDir>/tests/unit/setup.ts"],
   moduleNameMapper: {
     "^vue$": "@vue/compat",
+    "^vuetify/styles$": "<rootDir>/tests/unit/styleMock.js",
+    "^vuetify/components$": "<rootDir>/node_modules/vuetify/lib/components/index.js",
+    "^vuetify/directives$": "<rootDir>/node_modules/vuetify/lib/directives/index.js",
+    "^vuetify/iconsets/md$": "<rootDir>/node_modules/vuetify/lib/iconsets/md.js",
     "^@/(.*)$": "<rootDir>/src/$1"
   },
   testMatch: [

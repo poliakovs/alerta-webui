@@ -5,10 +5,10 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from 'vue-property-decorator'
+import { Options, Vue } from 'vue-property-decorator'
 import ApiKeyList from '@/components/ApiKeyList.vue'
 
-@Component({
+@Options({
   components: {
     ApiKeyList
   }

@@ -8,10 +8,10 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue, Prop } from 'vue-property-decorator'
+import { Options, Vue, Prop } from 'vue-property-decorator'
 import AlertDetail from '@/components/AlertDetail.vue'
 
-@Component({
+@Options({
   components: {
     AlertDetail
   }

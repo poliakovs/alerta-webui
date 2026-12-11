@@ -5,10 +5,10 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from 'vue-property-decorator'
+import { Options, Vue } from 'vue-property-decorator'
 import Preferences from '@/components/Preferences.vue'
 
-@Component({
+@Options({
   components: {
     Preferences
   }

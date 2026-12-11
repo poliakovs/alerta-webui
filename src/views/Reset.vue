@@ -3,10 +3,10 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from 'vue-property-decorator'
+import { Options, Vue } from 'vue-property-decorator'
 import UserReset from '@/components/auth/UserReset.vue'
 
-@Component({
+@Options({
   components: {
     UserReset
   }

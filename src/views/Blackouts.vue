@@ -5,10 +5,10 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from 'vue-property-decorator'
+import { Options, Vue } from 'vue-property-decorator'
 import BlackoutList from '@/components/BlackoutList.vue'
 
-@Component({
+@Options({
   components: {
     BlackoutList
   }

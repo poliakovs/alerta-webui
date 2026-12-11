@@ -1,14 +1,28 @@
-import Vue from 'vue'
-import Vuetify from 'vuetify/lib'
-import colors from 'vuetify/es5/util/colors'
+import 'vuetify/styles'
+import {createVuetify} from 'vuetify'
+import * as components from 'vuetify/components'
+import * as directives from 'vuetify/directives'
+import {aliases, md} from 'vuetify/iconsets/md'
+import {legacyAliases} from './vuetify-legacy'
 
-import 'vuetify/src/stylus/app.styl'
-
-Vue.use(Vuetify, {
+export default createVuetify({
+  aliases: legacyAliases,
+  components,
+  directives,
   theme: {
-    primary: '#3f51b5',
-    secondary: '#2196f3',
-    accent: '#ffa726'
+    themes: {
+      light: {
+        colors: {
+          primary: '#3f51b5',
+          secondary: '#2196f3',
+          accent: '#ffa726'
+        }
+      }
+    }
   },
-  iconfont: 'md'
+  icons: {
+    aliases,
+    defaultSet: 'md',
+    sets: {md}
+  }
 })

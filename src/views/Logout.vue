@@ -3,10 +3,10 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from 'vue-property-decorator'
+import { Options, Vue } from 'vue-property-decorator'
 import UserLogout from '@/components/auth/UserLogout.vue'
 
-@Component({
+@Options({
   components: {
     UserLogout
   }

@@ -3,10 +3,10 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from 'vue-property-decorator'
+import { Options, Vue } from 'vue-property-decorator'
 import UserConfirm from '@/components/auth/UserConfirm.vue'
 
-@Component({
+@Options({
   components: {
     UserConfirm
   }

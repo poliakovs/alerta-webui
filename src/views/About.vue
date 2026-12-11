@@ -6,11 +6,11 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from 'vue-property-decorator'
+import { Options, Vue } from 'vue-property-decorator'
 import Manifest from '@/components/Manifest.vue'
 import Status from '@/components/Status.vue'
 
-@Component({
+@Options({
   components: {
     Manifest,
     Status

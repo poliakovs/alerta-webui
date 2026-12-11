@@ -5,7 +5,7 @@
     disable-resize-watcher
     absolute
     hide-overlay
-    :width="$vuetify.breakpoint.xsOnly ? '100%' : '360'"
+    :width="$vuetify.display.xs ? '100%' : '360'"
     right
   >
     <v-card tile>
