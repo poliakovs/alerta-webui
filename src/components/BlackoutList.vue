@@ -53,12 +53,14 @@
                     max-width="290px"
                     min-width="290px"
                   >
-                    <v-text-field
-                      slot="activator"
-                      v-model="editedItem.period.startDate"
-                      :label="$t('StartDate')"
-                      prepend-icon="event"
-                    />
+                    <template #activator="{ props }">
+                      <v-text-field
+                        v-bind="props"
+                        v-model="editedItem.period.startDate"
+                        :label="$t('StartDate')"
+                        prepend-icon="event"
+                      />
+                    </template>
                     <v-date-picker
                       v-model="editedItem.period.startDate"
                       no-title
@@ -98,11 +100,13 @@
                     max-width="290px"
                     min-width="290px"
                   >
-                    <v-text-field
-                      slot="activator"
-                      v-model="editedItem.period.endDate"
-                      :label="$t('EndDate')"
-                    />
+                    <template #activator="{ props }">
+                      <v-text-field
+                        v-bind="props"
+                        v-model="editedItem.period.endDate"
+                        :label="$t('EndDate')"
+                      />
+                    </template>
                     <v-date-picker
                       v-model="editedItem.period.endDate"
                       no-title
@@ -160,21 +164,17 @@
                     multiple
                     chips
                   >
-                    <template
-                      #selection="data"
-                    >
+                    <template #chip="{ props, item }">
                       <v-chip
-                        :key="JSON.stringify(data.item)"
-                        :selected="data.selected"
-                        :disabled="data.disabled"
+                        v-bind="props"
+                        :key="JSON.stringify(item.raw)"
                         class="v-chip--select-multi"
                         label
                         small
-                        @input="data.parent.selectItem(data.item)"
                       >
                         <v-icon left>
                           label
-                        </v-icon>{{ data.item }}
+                        </v-icon>{{ item.raw }}
                       </v-chip>
                     </template>
                   </v-combobox>
@@ -223,56 +223,52 @@
     </v-dialog>
 
     <v-card>
-      <v-card-title class="title">
-        {{ $t('Blackouts') }}
-        <v-spacer />
-        <v-btn-toggle
-          v-model="status"
-          class="transparent"
-          multiple
-        >
-          <v-btn
-            value="active"
-            flat
+      <v-card-title class="title blackout-toolbar">
+        <span class="blackout-title">{{ $t('Blackouts') }}</span>
+        <div class="blackout-filters">
+          <v-btn-toggle
+            v-model="status"
+            class="blackout-status-filter transparent"
+            multiple
           >
-            <v-tooltip bottom>
-              <v-icon slot="activator">
-                notifications_paused
-              </v-icon>
-              <span>{{ $t('Active') }}</span>
-            </v-tooltip>
-          </v-btn>
-          <v-btn
-            value="pending"
-            flat
-          >
-            <v-tooltip bottom>
-              <v-icon slot="activator">
-                schedule
-              </v-icon>
-              <span>{{ $t('Pending') }}</span>
-            </v-tooltip>
-          </v-btn>
-          <v-btn
-            value="expired"
-            flat
-          >
-            <v-tooltip bottom>
-              <v-icon slot="activator">
-                block
-              </v-icon>
-              <span>{{ $t('Expired') }}</span>
-            </v-tooltip>
-          </v-btn>
-        </v-btn-toggle>
-        <v-spacer />
-        <v-text-field
-          v-model="search"
-          append-icon="search"
-          :label="$t('Search')"
-          single-line
-          hide-details
-        />
+            <v-btn
+              value="active"
+              icon
+              variant="text"
+              :title="$t('Active')"
+              :aria-label="$t('Active')"
+            >
+              <v-icon>notifications_paused</v-icon>
+            </v-btn>
+            <v-btn
+              value="pending"
+              icon
+              variant="text"
+              :title="$t('Pending')"
+              :aria-label="$t('Pending')"
+            >
+              <v-icon>schedule</v-icon>
+            </v-btn>
+            <v-btn
+              value="expired"
+              icon
+              variant="text"
+              :title="$t('Expired')"
+              :aria-label="$t('Expired')"
+            >
+              <v-icon>block</v-icon>
+            </v-btn>
+          </v-btn-toggle>
+          <v-text-field
+            v-model="search"
+            class="blackout-search"
+            append-icon="search"
+            :label="$t('Search')"
+            density="compact"
+            single-line
+            hide-details
+          />
+        </div>
       </v-card-title>
 
       <v-data-table
@@ -291,26 +287,30 @@
         >
           <td>
             <v-tooltip top>
+              <template #activator="{ props: tooltipProps }">
+                <v-icon
+                  v-if="onlyEnvironment(props.item)"
+                  v-bind="tooltipProps"
+                  color="red"
+                  small
+                >
+                  report_problem
+                </v-icon>
+              </template>
               {{ $t('WholeEnvironment') }}
-              <v-icon
-                v-if="onlyEnvironment(props.item)"
-                slot="activator"
-                color="red"
-                small
-              >
-                report_problem
-              </v-icon>
             </v-tooltip>
             <v-tooltip top>
+              <template #activator="{ props: tooltipProps }">
+                <v-icon
+                  v-if="onlyOrigin(props.item)"
+                  v-bind="tooltipProps"
+                  color="red"
+                  small
+                >
+                  report_problem
+                </v-icon>
+              </template>
               {{ $t('AllOrigin') }}
-              <v-icon
-                v-if="onlyOrigin(props.item)"
-                slot="activator"
-                color="red"
-                small
-              >
-                report_problem
-              </v-icon>
             </v-tooltip>
           </td>
           <td
@@ -347,32 +347,16 @@
           <td>{{ props.item.origin }}</td>
           <td class="text-xs-right">
             <v-tooltip top>
+              <template #activator="{ props: tooltipProps }">
+                <v-icon
+                  v-bind="tooltipProps"
+                  :color="props.item.status == 'active' ? 'primary' : undefined"
+                  small
+                >
+                  {{ props.item.status == 'active' ? 'notifications_paused' : props.item.status == 'pending' ? 'schedule' : 'block' }}
+                </v-icon>
+              </template>
               {{ props.item.status | capitalize }}
-              <v-icon
-                v-if="props.item.status == 'pending'"
-                slot="activator"
-                light
-                small
-              >
-                schedule
-              </v-icon>
-
-              <v-icon
-                v-if="props.item.status == 'active'"
-                slot="activator"
-                color="primary"
-                small
-              >
-                notifications_paused
-              </v-icon>
-
-              <v-icon
-                v-if="props.item.status == 'expired'"
-                slot="activator"
-                small
-              >
-                block
-              </v-icon>
             </v-tooltip>
           </td>
           <td class="text-xs-left">
@@ -715,8 +699,9 @@ export default {
         this.editedId = null
       }, 300)
     },
-    validate() {
-      if (this.$refs.form.validate()) {
+    async validate() {
+      const {valid} = await this.$refs.form.validate()
+      if (valid) {
         this.$refs.form.resetValidation()
         this.save()
       }
@@ -767,4 +752,49 @@ export default {
 }
 </script>
 
-<style></style>
+<style>
+.blackout-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.blackout-title {
+  margin-right: auto;
+}
+
+.blackout-filters {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1 1 620px;
+  gap: 16px;
+  min-width: 0;
+}
+
+.blackout-status-filter {
+  flex: 0 0 auto;
+  background: transparent !important;
+}
+
+.blackout-status-filter .v-btn {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  background: transparent !important;
+}
+
+.blackout-search {
+  flex: 1 1 360px;
+  min-width: 240px;
+  max-width: 640px;
+}
+
+@media (max-width: 700px) {
+  .blackout-filters {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+</style>
