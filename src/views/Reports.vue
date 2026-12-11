@@ -4,16 +4,17 @@
       <v-card-title class="title">
         {{ $t('Reports') }}
         <v-spacer />
-        <v-flex
-          xs1
-        >
+        <div class="report-page-size">
           <v-select
-            v-model.number="rowsPerPage"
+            :model-value="rowsPerPage"
             :items="rowsPerPageItems"
-            :prefix="$t('Top')"
+            :label="$t('Top')"
+            density="compact"
+            hide-details
             type="number"
+            @update:model-value="rowsPerPage = Number($event)"
           />
-        </v-flex>
+        </div>
 
         <v-btn
           flat
@@ -76,3 +77,10 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.report-page-size {
+  width: 120px;
+  margin-right: 8px;
+}
+</style>

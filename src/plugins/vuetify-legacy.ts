@@ -70,7 +70,7 @@ const LegacyDialog = legacyActivator(components.VDialog, 'LegacyDialog')
 const LegacyMenu = legacyActivator(components.VMenu, 'LegacyMenu')
 const LegacyTooltip = legacyActivator(components.VTooltip, 'LegacyTooltip')
 
-const LegacyDataTable = defineComponent({
+export const LegacyDataTable = defineComponent({
   name: 'LegacyDataTable',
   inheritAttrs: false,
   setup(_props, {attrs, slots}) {
@@ -80,18 +80,26 @@ const LegacyDataTable = defineComponent({
         ...header,
         key: header.key || header.value
       }))
-      const totalItems = Number(attrs.totalItems || 0)
-      const Table = attrs.totalItems == null
-        ? components.VDataTable
-        : components.VDataTableServer
+      const totalItemsValue = attrs.totalItems ?? attrs['total-items']
+      const hasTotalItems = totalItemsValue != null
+      const totalItems = Number(totalItemsValue || 0)
+      const rowsPerPageItems = attrs.rowsPerPageItems || attrs['rows-per-page-items']
+      const hideActions = attrs.hideActions ?? attrs['hide-actions']
+      const Table = hasTotalItems ? components.VDataTableServer : components.VDataTable
+      const updatePagination = (changes: any) => {
+        const update = (attrs['onUpdate:pagination'] || attrs.onUpdatePagination) as any
+        update?.({...pagination, ...changes})
+      }
 
       const tableProps: any = {
         ...attrs,
         headers,
-        itemValue: attrs.itemKey || 'id',
+        itemValue: attrs.itemKey || attrs['item-key'] || 'id',
         modelValue: attrs.modelValue || attrs.value || [],
         returnObject: true,
         itemsPerPage: pagination.rowsPerPage || 20,
+        itemsPerPageOptions: rowsPerPageItems || [10, 25, 50, 100],
+        hideDefaultFooter: hideActions != null && hideActions !== false,
         page: pagination.page || 1,
         sortBy: pagination.sortBy
           ? [{key: pagination.sortBy, order: pagination.descending ? 'desc' : 'asc'}]
@@ -101,10 +109,16 @@ const LegacyDataTable = defineComponent({
           const update = (attrs['onUpdate:modelValue'] || attrs.onInput) as any
           update?.(value)
         },
+        'onUpdate:itemsPerPage': (itemsPerPage: number) => {
+          updatePagination({page: 1, rowsPerPage: itemsPerPage})
+        },
+        'onUpdate:page': (page: number) => updatePagination({page}),
+        'onUpdate:sortBy': (sortBy: any[]) => updatePagination({
+          sortBy: sortBy?.[0]?.key || pagination.sortBy,
+          descending: sortBy?.[0]?.order === 'desc'
+        }),
         'onUpdate:options': (options: any) => {
-          const update = attrs['onUpdate:pagination'] as any
-          update?.({
-            ...pagination,
+          updatePagination({
             page: options.page,
             rowsPerPage: options.itemsPerPage,
             sortBy: options.sortBy?.[0]?.key || pagination.sortBy,
@@ -113,7 +127,7 @@ const LegacyDataTable = defineComponent({
         }
       }
 
-      if (attrs.totalItems != null) tableProps.itemsLength = totalItems
+      if (hasTotalItems) tableProps.itemsLength = totalItems
 
       return h(Table as any, tableProps, {
         item: (slotProps: any) => {
