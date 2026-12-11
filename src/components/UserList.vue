@@ -223,42 +223,31 @@
     </v-dialog>
 
     <v-card>
-      <v-card-title class="title">
-        {{ $t('Users') }}
+      <v-card-title class="title user-list-toolbar">
+        <span>{{ $t('Users') }}</span>
         <v-spacer />
         <v-btn-toggle
           v-model="status"
-          class="transparent"
+          class="user-status-filter"
           multiple
         >
           <v-btn
             value="active"
-            flat
+            variant="text"
+            :title="$t('Active')"
           >
-            <v-tooltip bottom>
-              <v-icon slot="activator">
-                check_circle
-              </v-icon>
-              <span>{{ $t('Active') }}</span>
-            </v-tooltip>
+            <v-icon>check_circle</v-icon>
           </v-btn>
           <v-btn
             value="inactive"
-            flat
+            variant="text"
+            :title="$t('Inactive')"
           >
-            <v-tooltip bottom>
-              <v-icon slot="activator">
-                block
-              </v-icon>
-              <span>{{ $t('Inactive') }}</span>
-            </v-tooltip>
+            <v-icon>block</v-icon>
           </v-btn>
         </v-btn-toggle>
         <v-spacer />
-        <v-flex
-          xs3
-          class="mr-3 pt-3"
-        >
+        <div class="user-role-filter">
           <v-autocomplete
             v-model="wantRoles"
             :items="allowedRoles"
@@ -278,8 +267,8 @@
               </v-chip>
             </template>
           </v-autocomplete>
-        </v-flex>
-        <v-flex xs6>
+        </div>
+        <div class="user-search-filter">
           <v-text-field
             v-model="search"
             append-icon="search"
@@ -287,7 +276,7 @@
             single-line
             hide-details
           />
-        </v-flex>
+        </div>
       </v-card-title>
 
       <v-data-table
@@ -631,4 +620,27 @@ export default {
 }
 </script>
 
-<style></style>
+<style>
+.user-list-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.user-status-filter {
+  flex: 0 0 auto;
+  background: transparent !important;
+}
+
+.user-role-filter {
+  flex: 0 1 320px;
+  min-width: 220px;
+}
+
+.user-search-filter {
+  flex: 1 1 360px;
+  min-width: 240px;
+  max-width: 640px;
+}
+</style>

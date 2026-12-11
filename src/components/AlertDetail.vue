@@ -284,7 +284,7 @@
               </v-alert>
               <!-- DEPRECATED -->
 
-              <v-card-text>
+              <v-card-text class="alert-detail-fields">
                 <div class="flex xs12 ma-1">
                   <div class="d-flex align-top">
                     <div class="flex xs3 text-xs-left">
@@ -1097,6 +1097,50 @@ export default {
   font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
   white-space: pre;
   line-height: 1;
+}
+
+.alert-detail-fields {
+  max-width: 1280px;
+  padding: 24px;
+}
+
+.alert-detail-fields > .flex {
+  margin: 0 !important;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.alert-detail-fields > .flex > .d-flex {
+  display: grid !important;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  column-gap: 24px;
+}
+
+.alert-detail-fields > .flex > .d-flex > .flex {
+  min-width: 0;
+  max-width: none;
+}
+
+.alert-detail-fields .grey--text {
+  color: #757575 !important;
+  font-weight: 500;
+}
+
+.alert-detail-fields .console-text {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .alert-detail-fields {
+    padding: 16px;
+  }
+
+  .alert-detail-fields > .flex > .d-flex {
+    grid-template-columns: 1fr;
+    row-gap: 4px;
+  }
 }
 
 div.clickable, span.clickable {
