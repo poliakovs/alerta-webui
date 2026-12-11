@@ -4,10 +4,11 @@ import {mount} from '@vue/test-utils'
 import {
   LegacyDataTable,
   LegacyDialog,
+  LegacyNavigationDrawer,
   LegacyTabItem,
   LegacyTabs
 } from '@/plugins/vuetify-legacy'
-import {VTab} from 'vuetify/components'
+import {VApp, VTab} from 'vuetify/components'
 import vuetify from '@/plugins/vuetify'
 
 const {h} = VueRuntime as any
@@ -129,6 +130,27 @@ describe('LegacyDialog', () => {
     expect(dialog.props('modelValue')).toBe(true)
 
     dialog.vm.$emit('update:modelValue', false)
+    await wrapper.vm.$nextTick()
+
+    expect(onInput).toHaveBeenCalledWith(false)
+  })
+})
+
+describe('LegacyNavigationDrawer', () => {
+  it('maps the legacy value and right-side placement to Vuetify 3', async () => {
+    const onInput = jest.fn()
+    const wrapper = mount(VApp, {
+      slots: {
+        default: () => h(LegacyNavigationDrawer, {value: true, right: true, onInput})
+      },
+      global: {plugins: [vuetify]}
+    })
+
+    const drawer = wrapper.findComponent({name: 'VNavigationDrawer'})
+    expect(drawer.props('modelValue')).toBe(true)
+    expect(drawer.props('location')).toBe('right')
+
+    drawer.vm.$emit('update:modelValue', false)
     await wrapper.vm.$nextTick()
 
     expect(onInput).toHaveBeenCalledWith(false)

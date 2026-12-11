@@ -105,6 +105,27 @@ export const LegacyDialog = legacyActivator(components.VDialog, 'LegacyDialog')
 const LegacyMenu = legacyActivator(components.VMenu, 'LegacyMenu')
 const LegacyTooltip = legacyActivator(components.VTooltip, 'LegacyTooltip')
 
+export const LegacyNavigationDrawer = defineComponent({
+  name: 'LegacyNavigationDrawer',
+  inheritAttrs: false,
+  setup(_props, {attrs, slots}) {
+    return () => {
+      const drawerProps: any = {...attrs}
+      const modelValue = attrs.modelValue ?? attrs.value
+      const updateModel = (attrs['onUpdate:modelValue'] || attrs.onInput) as any
+
+      delete drawerProps.value
+      delete drawerProps.onInput
+      delete drawerProps.right
+      if (modelValue !== undefined) drawerProps.modelValue = modelValue
+      if (updateModel) drawerProps['onUpdate:modelValue'] = updateModel
+      if (attrs.location == null && attrs.right !== undefined) drawerProps.location = 'right'
+
+      return h(components.VNavigationDrawer as any, drawerProps, slots)
+    }
+  }
+})
+
 export const LegacyTabItem = defineComponent({
   name: 'LegacyTabItem',
   inheritAttrs: false,
@@ -283,6 +304,7 @@ export const legacyAliases = {
   VListTileSubTitle: components.VListItemSubtitle,
   VListTileTitle: components.VListItemTitle,
   VMenu: LegacyMenu,
+  VNavigationDrawer: LegacyNavigationDrawer,
   VSubheader: components.VListSubheader,
   VTabItem: LegacyTabItem,
   VTabs: LegacyTabs,
