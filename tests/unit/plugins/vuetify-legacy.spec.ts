@@ -33,7 +33,7 @@ describe('LegacyDataTable', () => {
     const table = wrapper.findComponent({name: 'VDataTableServer'})
     expect(table.exists()).toBe(true)
     expect(table.props('itemsLength')).toBe(125)
-    expect(table.props('itemsPerPageOptions')).toEqual([10, 20, 50, 100])
+    expect(table.props('itemsPerPageOptions')).toEqual([10, 20, 50, 100, -1])
     expect(table.props('headers')).toEqual([
       {text: 'Event', title: 'Event', value: 'event', key: 'event'}
     ])
@@ -66,13 +66,15 @@ describe('LegacyDataTable', () => {
   })
 
   it('opens the page-size selector with the configured choices', async () => {
+    const updatePagination = jest.fn()
     const wrapper = mount(LegacyDataTable, {
       attachTo: document.body,
       attrs: {
         headers: [{text: 'Name', value: 'name'}],
         items: [{id: 'one', name: 'First'}],
         pagination: {page: 1, rowsPerPage: 20},
-        'rows-per-page-items': [10, 20, 30, 40, 50]
+        'rows-per-page-items': [10, 20, 30, 40, 50],
+        'onUpdate:pagination': updatePagination
       },
       slots: {
         items: ({item}: any) => h('td', item.name)
@@ -85,7 +87,14 @@ describe('LegacyDataTable', () => {
 
     const choices = Array.from(document.body.querySelectorAll('.v-overlay--active .v-list-item-title'))
       .map(item => item.textContent)
-    expect(choices).toEqual(['10', '20', '30', '40', '50'])
+    expect(choices).toEqual(['10', '20', '30', '40', '50', '100', 'All'])
+
+    const allOption = Array.from(document.body.querySelectorAll('.v-overlay--active .v-list-item'))
+      .find(item => item.textContent === 'All') as HTMLElement
+    allOption.click()
+    await wrapper.vm.$nextTick()
+
+    expect(updatePagination).toHaveBeenCalledWith({page: 1, rowsPerPage: -1})
 
     wrapper.unmount()
   })

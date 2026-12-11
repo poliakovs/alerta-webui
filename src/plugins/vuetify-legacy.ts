@@ -160,6 +160,13 @@ export const LegacyDataTable = defineComponent({
       const hasTotalItems = totalItemsValue != null
       const totalItems = Number(totalItemsValue || 0)
       const rowsPerPageItems = attrs.rowsPerPageItems || attrs['rows-per-page-items']
+      const itemsPerPageOptions = [...((rowsPerPageItems as any[]) || [10, 25, 50])]
+      if (!itemsPerPageOptions.some(option => (typeof option === 'number' ? option : option.value) === 100)) {
+        itemsPerPageOptions.push(100)
+      }
+      if (!itemsPerPageOptions.some(option => (typeof option === 'number' ? option : option.value) === -1)) {
+        itemsPerPageOptions.push(-1)
+      }
       const hideActions = attrs.hideActions ?? attrs['hide-actions']
       const Table = hasTotalItems ? components.VDataTableServer : components.VDataTable
       const updatePagination = (changes: any) => {
@@ -174,7 +181,7 @@ export const LegacyDataTable = defineComponent({
         modelValue: attrs.modelValue || attrs.value || [],
         returnObject: true,
         itemsPerPage: pagination.rowsPerPage || 20,
-        itemsPerPageOptions: rowsPerPageItems || [10, 25, 50, 100],
+        itemsPerPageOptions,
         hideDefaultFooter: hideActions != null && hideActions !== false,
         page: pagination.page || 1,
         sortBy: pagination.sortBy
