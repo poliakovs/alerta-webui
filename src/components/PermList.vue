@@ -41,22 +41,21 @@
                   md12
                 >
                   <v-autocomplete
-                    v-model="editedItem.scopes"
+                    :model-value="editedItem.scopes"
                     :items="allowedScopes"
                     :label="$t('Scopes')"
+                    variant="solo"
                     chips
                     clearable
-                    solo
                     multiple
+                    @update:model-value="editedItem.scopes = $event || []"
                   >
-                    <template
-                      #selection="data"
-                    >
+                    <template #chip="{ props, item }">
                       <v-chip
-                        :selected="data.selected"
-                        close
+                        v-bind="props"
+                        closable
                       >
-                        <strong>{{ data.item }}</strong>&nbsp;
+                        <strong>{{ item.raw }}</strong>&nbsp;
                         <span>({{ $t('scope') }})</span>
                       </v-chip>
                     </template>
@@ -96,20 +95,19 @@
           class="mr-3 pt-3"
         >
           <v-autocomplete
-            v-model="wantScopes"
+            :model-value="wantScopes"
             :items="scopes"
             :label="$t('Scopes')"
             chips
             multiple
+            @update:model-value="wantScopes = $event || []"
           >
-            <template
-              #selection="data"
-            >
+            <template #chip="{ props, item }">
               <v-chip
-                :selected="data.selected"
-                close
+                v-bind="props"
+                closable
               >
-                <strong>{{ data.item }}</strong>&nbsp;
+                <strong>{{ item.raw }}</strong>&nbsp;
                 <span>({{ $t('scope') }})</span>
               </v-chip>
             </template>
@@ -147,13 +145,15 @@
               <span>({{ $t('role') }})</span>
             </v-chip>
             <v-tooltip top>
-              <v-icon
-                v-if="systemRoles.includes(props.item.match)"
-                slot="activator"
-                small
-              >
-                lock
-              </v-icon>
+              <template #activator="{ props: tooltipProps }">
+                <v-icon
+                  v-if="systemRoles.includes(props.item.match)"
+                  v-bind="tooltipProps"
+                  small
+                >
+                  lock
+                </v-icon>
+              </template>
               <span>{{ $t('SystemRole') }}</span>
             </v-tooltip>
           </td>
@@ -273,6 +273,9 @@ export default {
       return this.$store.state.perms.scopes
     },
     allowedScopes() {
+      if (!this.$store.getters.getConfig('auth_required')) {
+        return [...this.$store.state.perms.scopes].sort()
+      }
       return utils.getAllowedScopes(
         this.$store.getters['auth/scopes'],
         this.$store.state.perms.scopes
@@ -323,7 +326,10 @@ export default {
     },
     editItem(item) {
       this.editedId = item.id
-      this.editedItem = Object.assign({}, item)
+      this.editedItem = {
+        ...item,
+        scopes: [...(item.scopes || [])]
+      }
       this.dialog = true
     },
     deleteItem(item) {
@@ -338,8 +344,9 @@ export default {
         this.editedId = null
       }, 300)
     },
-    validate() {
-      if (this.$refs.form.validate()) {
+    async validate() {
+      const {valid} = await this.$refs.form.validate()
+      if (valid) {
         this.$refs.form.resetValidation()
         this.save()
       }
