@@ -224,58 +224,61 @@
 
     <v-card>
       <v-card-title class="title user-list-toolbar">
-        <span>{{ $t('Users') }}</span>
-        <v-spacer />
-        <v-btn-toggle
-          v-model="status"
-          class="user-status-filter"
-          multiple
-        >
-          <v-btn
-            value="active"
-            variant="text"
-            :title="$t('Active')"
-          >
-            <v-icon>check_circle</v-icon>
-          </v-btn>
-          <v-btn
-            value="inactive"
-            variant="text"
-            :title="$t('Inactive')"
-          >
-            <v-icon>block</v-icon>
-          </v-btn>
-        </v-btn-toggle>
-        <v-spacer />
-        <div class="user-role-filter">
-          <v-autocomplete
-            v-model="wantRoles"
-            :items="allowedRoles"
-            :label="$t('Roles')"
-            chips
+        <span class="user-list-title">{{ $t('Users') }}</span>
+        <div class="user-list-filters">
+          <v-btn-toggle
+            v-model="status"
+            class="user-status-filter"
             multiple
           >
-            <template
-              #selection="data"
+            <v-btn
+              value="active"
+              variant="text"
+              :title="$t('Active')"
             >
-              <v-chip
-                :selected="data.selected"
-                close
+              <v-icon>check_circle</v-icon>
+            </v-btn>
+            <v-btn
+              value="inactive"
+              variant="text"
+              :title="$t('Inactive')"
+            >
+              <v-icon>block</v-icon>
+            </v-btn>
+          </v-btn-toggle>
+          <div class="user-role-filter">
+            <v-autocomplete
+              v-model="wantRoles"
+              :items="allowedRoles"
+              :label="$t('Roles')"
+              density="compact"
+              hide-details
+              chips
+              multiple
+            >
+              <template
+                #selection="data"
               >
-                <strong>{{ data.item }}</strong>&nbsp;
-                <span>({{ $t('role') }})</span>
-              </v-chip>
-            </template>
-          </v-autocomplete>
-        </div>
-        <div class="user-search-filter">
-          <v-text-field
-            v-model="search"
-            append-icon="search"
-            :label="$t('Search')"
-            single-line
-            hide-details
-          />
+                <v-chip
+                  :selected="data.selected"
+                  close
+                >
+                  <strong>{{ data.item }}</strong>&nbsp;
+                  <span>({{ $t('role') }})</span>
+                </v-chip>
+              </template>
+            </v-autocomplete>
+          </div>
+          <div class="user-search-filter">
+            <v-text-field
+              v-model="search"
+              append-icon="search"
+              :label="$t('Search')"
+              density="compact"
+              single-line
+              hide-details
+            />
+          </div>
         </div>
       </v-card-title>
 
@@ -625,12 +628,30 @@ export default {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 12px 24px;
+}
+
+.user-list-title {
+  margin-right: auto;
+}
+
+.user-list-filters {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1 1 760px;
+  gap: 16px;
+  min-width: 0;
 }
 
 .user-status-filter {
   flex: 0 0 auto;
   background: transparent !important;
+}
+
+.user-status-filter .v-btn {
+  height: 48px !important;
+  min-height: 48px !important;
 }
 
 .user-role-filter {
@@ -642,5 +663,12 @@ export default {
   flex: 1 1 360px;
   min-width: 240px;
   max-width: 640px;
+}
+
+@media (max-width: 900px) {
+  .user-list-filters {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
 }
 </style>

@@ -152,7 +152,10 @@
       </v-tab-item>
     </v-tabs-items>
 
-    <alert-list-filter v-model="sidesheet" />
+    <alert-list-filter
+      :model-value="sidesheet"
+      @update:model-value="sidesheet = $event"
+    />
   </div>
 </template>
 

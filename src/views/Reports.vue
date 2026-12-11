@@ -31,7 +31,10 @@
       <top-standing />
     </v-card>
 
-    <report-filter v-model="sidesheet" />
+    <report-filter
+      :model-value="sidesheet"
+      @update:model-value="sidesheet = $event"
+    />
   </div>
 </template>
 
