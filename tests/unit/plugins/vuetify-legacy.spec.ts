@@ -32,7 +32,7 @@ describe('LegacyDataTable', () => {
         pagination: {page: 2, rowsPerPage: 20},
         'total-items': 125,
         'rows-per-page-items': [10, 20, 50, 100],
-        'select-all': true,
+        'select-all': '',
         'onUpdate:pagination': updatePagination
       },
       global: {plugins: [vuetify]}

@@ -69,7 +69,11 @@
           <td
             v-for="col in $config.columns"
             :key="col"
-            :class="['text-no-wrap', textColor(props.item.severity)]"
+            :class="[
+              'text-no-wrap',
+              textColor(props.item.severity),
+              {'value-cell': col == 'value', 'text-cell': col == 'text'}
+            ]"
             :style="fontStyle"
           >
             <span
@@ -282,7 +286,7 @@
             </span>
           </td>
           <td
-            :class="['text-no-wrap', textColor(props.item.severity)]"
+            :class="['text-no-wrap', 'alert-actions-cell', textColor(props.item.severity)]"
           >
             <div
               class="action-buttons"
@@ -588,9 +592,12 @@ export default {
       return this.$config.actions
     },
     customHeaders() {
-      return this.$config.columns.map(c =>
-        this.headersMap[c] || { text: this.$options.filters.capitalize(c), value: 'attributes.' + c }
-      )
+      return [
+        ...this.$config.columns.map(c =>
+          this.headersMap[c] || { text: this.$options.filters.capitalize(c), value: 'attributes.' + c }
+        ),
+        { text: '', value: '__actions', sortable: false, class: 'actions-header' }
+      ]
     },
     selectedItem() {
       return this.alerts.filter(a => a.id == this.selectedId)[0]
@@ -715,8 +722,18 @@ export default {
 </script>
 
 <style>
-.alert-table .v-table th, td {
+.alert-table .v-table th,
+.alert-table .v-table td {
   padding: 0px 5px !important;
+}
+
+.alert-table .v-table__wrapper {
+  overflow-x: auto;
+}
+
+.alert-table table {
+  width: max-content;
+  min-width: 100%;
 }
 
 .value-header {
@@ -724,9 +741,27 @@ export default {
   min-width: var(--value-width);
 }
 
+.value-cell {
+  width: var(--value-width);
+  min-width: var(--value-width);
+  max-width: var(--value-width);
+}
+
 .text-header {
   width: var(--text-width);
   min-width: var(--text-width);
+}
+
+.text-cell {
+  width: var(--text-width);
+  min-width: var(--text-width);
+  max-width: var(--text-width);
+}
+
+.actions-header,
+.alert-actions-cell {
+  width: 210px;
+  min-width: 210px;
 }
 
 .comfortable table.v-table tbody td, table.v-table tbody th {
@@ -804,12 +839,14 @@ div.select-box {
 }
 
 .btn--plain {
-  height: auto;
-  width: auto;
-  margin: 0;
-  padding: 8px;
-  min-width: 0;
+  height: 30px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  margin: 0 !important;
+  padding: 0 !important;
   font-size: 24px;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 .btn--plain {
   padding: 0;
@@ -819,16 +856,20 @@ div.select-box {
   background-color: transparent !important;
   transition: none !important;
 }
+.btn--plain .v-btn__overlay,
+.btn--plain .v-btn__underlay {
+  display: none !important;
+}
 .btn--plain:hover {
   opacity: 1;
 }
 
 div.action-buttons {
-  position: absolute;
+  position: static;
+  display: flex;
+  align-items: center;
   opacity: 0;
-  right: 0;
-  top: 0.5em;
-  height: 2em;
+  height: 100%;
 }
 
 tr:hover div.action-buttons {

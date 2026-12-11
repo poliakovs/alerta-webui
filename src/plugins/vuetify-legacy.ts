@@ -225,9 +225,12 @@ export const LegacyDataTable = defineComponent({
         headers,
         itemValue: attrs.itemKey || attrs['item-key'] || 'id',
         modelValue: attrs.modelValue || attrs.value || [],
-        showSelect: Boolean(
-          attrs.showSelect ?? attrs['show-select'] ?? attrs.selectAll ?? attrs['select-all']
-        ),
+        showSelect: [
+          attrs.showSelect,
+          attrs['show-select'],
+          attrs.selectAll,
+          attrs['select-all']
+        ].some(value => value === '' || value === true),
         returnObject: true,
         itemsPerPage: allItemsSelected.value ? -1 : pagination.rowsPerPage || 20,
         itemsPerPageOptions,
