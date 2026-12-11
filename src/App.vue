@@ -861,6 +861,33 @@ export default {
   font-size: 26px;
 }
 
+.legacy-list-tile {
+  min-height: 56px !important;
+  padding: 0 16px !important;
+}
+
+.legacy-list-tile .v-list-item__content {
+  display: grid !important;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  padding: 0 !important;
+}
+
+.legacy-list-tile__action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  color: #757575;
+}
+
+.legacy-list-tile__content {
+  min-width: 0;
+}
+
+.legacy-list-tile.v-list-item--active .legacy-list-tile__action {
+  color: rgb(var(--v-theme-primary));
+}
+
 .btn--plain {
   padding: 0;
   opacity: 0.6;

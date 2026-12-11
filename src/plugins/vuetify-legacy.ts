@@ -1,13 +1,37 @@
 import * as VueRuntime from 'vue'
 import * as components from 'vuetify/components'
 
-const {cloneVNode, defineComponent, h} = VueRuntime as any
+const {cloneVNode, defineComponent, Fragment, h} = VueRuntime as any
 
 const LegacyContainer = defineComponent({
   name: 'LegacyContainer',
   inheritAttrs: false,
   setup(_props, {attrs, slots}) {
     return () => h('div', attrs, slots.default?.())
+  }
+})
+
+function legacyContainer(name: string, className: string) {
+  return defineComponent({
+    name,
+    inheritAttrs: false,
+    setup(_props, {attrs, slots}) {
+      return () => h('div', {...attrs, class: [className, attrs.class]}, slots.default?.())
+    }
+  })
+}
+
+const LegacyListTileAction = legacyContainer('LegacyListTileAction', 'legacy-list-tile__action')
+const LegacyListTileContent = legacyContainer('LegacyListTileContent', 'legacy-list-tile__content')
+
+const LegacyListTile = defineComponent({
+  name: 'LegacyListTile',
+  inheritAttrs: false,
+  setup(_props, {attrs, slots}) {
+    return () => h(components.VListItem as any, {
+      ...attrs,
+      class: ['legacy-list-tile', attrs.class]
+    }, slots)
   }
 })
 
@@ -69,6 +93,57 @@ function legacyActivator(Target: any, name: string) {
 const LegacyDialog = legacyActivator(components.VDialog, 'LegacyDialog')
 const LegacyMenu = legacyActivator(components.VMenu, 'LegacyMenu')
 const LegacyTooltip = legacyActivator(components.VTooltip, 'LegacyTooltip')
+
+const LegacyTabItem = defineComponent({
+  name: 'LegacyTabItem',
+  inheritAttrs: false,
+  setup(_props, {attrs, slots}) {
+    return () => h(components.VWindowItem as any, attrs, slots)
+  }
+})
+
+function flattenVNodes(nodes: any[]): any[] {
+  return nodes.flatMap(node =>
+    node?.type === Fragment && Array.isArray(node.children)
+      ? flattenVNodes(node.children)
+      : [node]
+  )
+}
+
+const LegacyTabs = defineComponent({
+  name: 'LegacyTabs',
+  inheritAttrs: false,
+  setup(_props, {attrs, slots}) {
+    return () => {
+      const children = flattenVNodes(slots.default?.() || [])
+      const items = children.filter(child => {
+        const typeName = child?.type?.name || child?.type?.__name
+        return child?.type === LegacyTabItem ||
+          ['LegacyTabItem', 'VTabItem', 'VWindowItem'].includes(typeName) ||
+          (child?.props && ('reverse-transition' in child.props || 'reverseTransition' in child.props))
+      })
+      const tabs = children.filter(child => !items.includes(child))
+      const modelValue = attrs.modelValue ?? attrs.value
+      const updateModel = (attrs['onUpdate:modelValue'] || attrs.onInput) as any
+
+      const tabBar = h(components.VTabs as any, {
+        ...attrs,
+        modelValue,
+        'onUpdate:modelValue': updateModel
+      }, {default: () => tabs})
+
+      if (!items.length) return tabBar
+
+      return h(Fragment, null, [
+        tabBar,
+        h(components.VWindow as any, {
+          modelValue,
+          'onUpdate:modelValue': updateModel
+        }, {default: () => items})
+      ])
+    }
+  }
+})
 
 export const LegacyDataTable = defineComponent({
   name: 'LegacyDataTable',
@@ -159,15 +234,16 @@ export const legacyAliases = {
   VDialog: LegacyDialog,
   VFlex: LegacyFlex,
   VLayout: LegacyLayout,
-  VListTile: components.VListItem,
-  VListTileAction: LegacyContainer,
+  VListTile: LegacyListTile,
+  VListTileAction: LegacyListTileAction,
   VListTileAvatar: components.VAvatar,
-  VListTileContent: LegacyContainer,
+  VListTileContent: LegacyListTileContent,
   VListTileSubTitle: components.VListItemSubtitle,
   VListTileTitle: components.VListItemTitle,
   VMenu: LegacyMenu,
   VSubheader: components.VListSubheader,
-  VTabItem: components.VWindowItem,
+  VTabItem: LegacyTabItem,
+  VTabs: LegacyTabs,
   VTabsItems: components.VWindow,
   VToolbarItems: LegacyContainer,
   VToolbarSideIcon: components.VAppBarNavIcon,
