@@ -17,8 +17,7 @@
         hide-actions
       >
         <template
-          slot="items"
-          slot-scope="props"
+          #items="props"
         >
           <td>{{ props.item.event }}</td>
           <td class="text-xs-center">

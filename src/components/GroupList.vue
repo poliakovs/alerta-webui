@@ -200,8 +200,7 @@
         sort-icon="arrow_drop_down"
       >
         <template
-          slot="items"
-          slot-scope="props"
+          #items="props"
         >
           <td>{{ props.item.name }}</td>
           <td class="text-xs-left">

@@ -6,8 +6,7 @@
     hide-actions
   >
     <template
-      slot="items"
-      slot-scope="props"
+      #items="props"
     >
       <td class="text-xs-center">
         {{ version }}

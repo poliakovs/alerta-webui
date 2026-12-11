@@ -95,8 +95,7 @@
         sort-icon="arrow_drop_down"
       >
         <template
-          slot="items"
-          slot-scope="props"
+          #items="props"
         >
           <td>{{ props.item.match }}</td>
           <td>

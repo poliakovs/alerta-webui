@@ -16,8 +16,7 @@
       select-all
     >
       <template
-        slot="items"
-        slot-scope="props"
+        #items="props"
       >
         <tr
           :style="{ 'background-color': severityColor(props.item.severity) }"

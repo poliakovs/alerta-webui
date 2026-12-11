@@ -161,8 +161,7 @@
                     chips
                   >
                     <template
-                      slot="selection"
-                      slot-scope="data"
+                      #selection="data"
                     >
                       <v-chip
                         :key="JSON.stringify(data.item)"
@@ -288,8 +287,7 @@
         sort-icon="arrow_drop_down"
       >
         <template
-          slot="items"
-          slot-scope="props"
+          #items="props"
         >
           <td>
             <v-tooltip top>

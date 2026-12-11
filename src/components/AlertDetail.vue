@@ -759,8 +759,7 @@
                 sort-icon="arrow_drop_down"
               >
                 <template
-                  slot="items"
-                  slot-scope="props"
+                  #items="props"
                 >
                   <td class="hidden-sm-and-down">
                     <span class="console-text">{{ props.item.id | shortId }}</span>

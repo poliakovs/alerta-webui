@@ -147,8 +147,7 @@
                     :disabled="!editedId"
                   >
                     <template
-                      slot="selection"
-                      slot-scope="data"
+                      #selection="data"
                     >
                       <v-chip
                         :selected="data.selected"
@@ -176,8 +175,7 @@
                     multiple
                   >
                     <template
-                      slot="selection"
-                      slot-scope="data"
+                      #selection="data"
                     >
                       <v-chip
                         :selected="data.selected"
@@ -269,8 +267,7 @@
             multiple
           >
             <template
-              slot="selection"
-              slot-scope="data"
+              #selection="data"
             >
               <v-chip
                 :selected="data.selected"
@@ -306,8 +303,7 @@
         sort-icon="arrow_drop_down"
       >
         <template
-          slot="items"
-          slot-scope="props"
+          #items="props"
         >
           <td>{{ props.item.name }}</td>
           <td class="text-xs-center">
