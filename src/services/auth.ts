@@ -4,7 +4,7 @@ import VueAxios from 'vue-axios'
 import {VueAuthenticate} from '@alerta/vue-authenticate'
 import axios from 'axios'
 
-Vue.use(Vuex)
+Vue.use(Vuex as any)
 Vue.use(VueAxios, axios)
 
 function getRedirectUri(path: string) {

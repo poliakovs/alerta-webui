@@ -10,6 +10,7 @@
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "sourceMap": true,
+    "skipLibCheck": true,
     "baseUrl": ".",
     "noImplicitAny": false,
     "types": [
@@ -17,6 +18,9 @@
       "jest"
     ],
     "paths": {
+      "vue": [
+        "node_modules/@vue/compat/dist/vue-compat.d.ts"
+      ],
       "@/*": [
         "src/*"
       ]

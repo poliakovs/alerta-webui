@@ -14,7 +14,7 @@ import prefs from './modules/preferences.store'
 import management from './modules/management.store'
 import notifications from './modules/notifications.store'
 
-Vue.use(Vuex)
+Vue.use(Vuex as any)
 
 const debug = process.env.NODE_ENV !== 'production'
 

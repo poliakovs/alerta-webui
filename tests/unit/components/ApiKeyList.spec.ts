@@ -7,7 +7,7 @@ import i18n from '@/plugins/i18n'
 
 Vue.config.silent = true
 Vue.use(Vuetify)
-Vue.use(Vuex)
+Vue.use(Vuex as any)
 
 describe('ApiKeyList', () => {
   let store: Store<any>
@@ -99,16 +99,16 @@ describe('ApiKeyList', () => {
     })
   })
 
-  it('renders props.msg when passed', () => {
-    const msg = 'Sorry, nothing to display here :('
+  it('exposes API keys from the store', () => {
     const wrapper = shallowMount(ApiKeyList, {
-      propsData: {msg},
-      store,
-      i18n,
-      mocks: {
-        $config: () => true
+      global: {
+        mocks: {
+          $config: {customer_views: false},
+          $store: store,
+          $t: i18n.t.bind(i18n)
+        }
       }
     })
-    expect(wrapper.text()).toMatch(msg)
+    expect((wrapper.vm as any).keys).toHaveLength(1)
   })
 })
