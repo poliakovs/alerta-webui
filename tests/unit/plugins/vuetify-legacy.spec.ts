@@ -1,7 +1,13 @@
 import '@/compat'
 import * as VueRuntime from 'vue'
 import {mount} from '@vue/test-utils'
-import {LegacyDataTable, LegacyDialog} from '@/plugins/vuetify-legacy'
+import {
+  LegacyDataTable,
+  LegacyDialog,
+  LegacyTabItem,
+  LegacyTabs
+} from '@/plugins/vuetify-legacy'
+import {VTab} from 'vuetify/components'
 import vuetify from '@/plugins/vuetify'
 
 const {h} = VueRuntime as any
@@ -124,5 +130,26 @@ describe('LegacyDialog', () => {
     await wrapper.vm.$nextTick()
 
     expect(onInput).toHaveBeenCalledWith(false)
+  })
+})
+
+describe('LegacyTabs', () => {
+  it('selects the first legacy tab when its model is null', async () => {
+    const wrapper = mount(LegacyTabs, {
+      attrs: {value: null},
+      slots: {
+        default: () => [
+          h(VTab, null, () => 'Details'),
+          h(LegacyTabItem, null, () => h('div', 'Detail content'))
+        ]
+      },
+      global: {plugins: [vuetify]}
+    })
+
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.findComponent({name: 'VTabs'}).props('modelValue')).toBe(0)
+    expect(wrapper.findComponent({name: 'VWindow'}).props('modelValue')).toBe(0)
+    expect(wrapper.text()).toContain('Detail content')
   })
 })

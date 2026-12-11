@@ -105,7 +105,7 @@ export const LegacyDialog = legacyActivator(components.VDialog, 'LegacyDialog')
 const LegacyMenu = legacyActivator(components.VMenu, 'LegacyMenu')
 const LegacyTooltip = legacyActivator(components.VTooltip, 'LegacyTooltip')
 
-const LegacyTabItem = defineComponent({
+export const LegacyTabItem = defineComponent({
   name: 'LegacyTabItem',
   inheritAttrs: false,
   setup(_props, {attrs, slots}) {
@@ -121,7 +121,7 @@ function flattenVNodes(nodes: any[]): any[] {
   )
 }
 
-const LegacyTabs = defineComponent({
+export const LegacyTabs = defineComponent({
   name: 'LegacyTabs',
   inheritAttrs: false,
   setup(_props, {attrs, slots}) {
@@ -134,7 +134,7 @@ const LegacyTabs = defineComponent({
           (child?.props && ('reverse-transition' in child.props || 'reverseTransition' in child.props))
       })
       const tabs = children.filter(child => !items.includes(child))
-      const modelValue = attrs.modelValue ?? attrs.value
+      const modelValue = attrs.modelValue ?? attrs.value ?? 0
       const updateModel = (attrs['onUpdate:modelValue'] || attrs.onInput) as any
 
       const tabBar = h(components.VTabs as any, {
