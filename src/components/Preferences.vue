@@ -1,293 +1,338 @@
 <template>
-  <v-form ref="form">
+  <v-form
+    ref="form"
+    class="preferences"
+  >
     <v-card
       flat
-      class="pl-3"
+      class="pl-4"
     >
       <v-card-title
         class="pb-0"
       >
         <div>
-          <div class="headline">
+          <div class="text-h5">
             {{ $t('ApplicationSettings') }}
           </div>
         </div>
       </v-card-title>
-      <v-card-actions>
-        <v-radio-group
-          class="mt-0"
-        >
+      <v-card-actions class="pt-2">
+        <div class="preferences__checkboxes pb-7">
           <v-checkbox
             v-model="isDark"
             :label="$t('DarkTheme')"
             hide-details
-            class="my-0"
           />
           <v-checkbox
             v-model="isPlaySounds"
             :label="$t('PlaySounds')"
             hide-details
-            class="my-0"
           />
-        </v-radio-group>
+        </div>
       </v-card-actions>
     </v-card>
 
     <v-card
       flat
-      class="pl-3"
+      class="pl-4"
     >
-      <v-flex
-        sm6
-        md4
-      >
-        <v-card-title
-          class="pb-0"
+      <v-row no-gutters>
+        <v-col
+          cols="12"
+          sm="6"
+          md="4"
         >
-          <div>
-            <div class="headline">
-              {{ $t('LanguageSettings') }}
-            </div>
-          </div>       
-        </v-card-title>
-        <v-card-actions>
-          <v-layout column>
-            <v-select
-              v-model="isLanguages"
-              :items="languages"
-              :label="$t('Languages')"
-            />
-          </v-layout>
-        </v-card-actions>
-      </v-flex>
-    </v-card>
-    
-    <v-card
-      flat
-      class="pl-3"
-    >
-      <v-flex
-        sm6
-        md4
-      >
-        <v-card-title
-          class="pb-0"
-        >
-          <div>
-            <div class="headline">
-              {{ $t('DateTimeSettings') }}
-            </div>
-          </div>
-        </v-card-title>
-        <v-card-actions>
-          <v-layout column>
-            <v-select
-              v-model="longDate"
-              :items="computedDateFormats"
-              :label="$t('LongDate')"
-            />
-
-            <v-select
-              v-model="mediumDate"
-              :items="computedDateFormats"
-              :label="$t('MediumDate')"
-            />
-
-            <v-select
-              v-model="shortTime"
-              :items="computedTimeFormats"
-              :label="$t('ShortTime')"
-            />
-
-            <v-select
-              v-model="timezone"
-              :items="timezoneOptions"
-              :label="$t('DisplayMode')"
-            />
-          </v-layout>
-        </v-card-actions>
-      </v-flex>
-    </v-card>
-
-    <v-card
-      flat
-      class="pl-3"
-    >
-      <v-flex
-        sm6
-        md4
-      >
-        <v-card-title
-          class="pb-0"
-        >
-          <div>
-            <div class="headline">
-              {{ $t('AlertSettings') }}
-            </div>
-          </div>
-        </v-card-title>
-        <v-card-actions>
-          <v-radio-group
-            class="mt-0"
+          <v-card-title
+            class="pb-0"
           >
-            <v-checkbox
-              v-model="showAllowedEnvs"
-              :label="$t('ShowAllowedEnvs')"
-              hide-details
-              class="my-0"
-            />
-            <v-checkbox
-              v-model="showNotesIcon"
-              :label="$t('ShowNotesIcon')"
-              :hint="$t('ShowNotesHint')"
-              persistent-hint
-              class="my-0"
-            />
-          </v-radio-group>
-        </v-card-actions>
-        <v-card-actions>
-          <v-layout column>
-            <v-select
-              v-model="fontFamily"
-              :items="computedFontFamilies"
-              :label="$t('Font')"
-            />
-            <v-slider
-              v-model="fontSize"
-              min="10"
-              max="30"
-              step="1"
-              always-dirty
-              ticks="always"
-              thumb-label
-              :label="$t('FontSize')"
-              :tick-labels="fontSizeLabels"
-            />
-
-            <v-slider
-              v-model="fontWeight"
-              min="100"
-              max="900"
-              step="100"
-              always-dirty
-              ticks="always"
-              tick-size="2"
-              thumb-label
-              :label="$t('FontWeight')"
-              :tick-labels="fontWeightLabels"
-            />
-
-            <v-combobox
-              v-model.number="rowsPerPage"
-              :items="rowsPerPageItems"
-              :label="$t('PageRows')"
-              type="number"
-              :suffix="$t('rows')"
-            />
-
-            <v-combobox
-              v-model.number="valueWidth"
-              :items="valueWidthOptions"
-              :label="$t('ValueWidth')"
-              type="number"
-              suffix="px"
-            />
-
-            <v-combobox
-              v-model.number="textWidth"
-              :items="textWidthOptions"
-              :label="$t('DescriptionWidth')"
-              type="number"
-              suffix="px"
-            />
-
-            <v-combobox
-              v-model.number="refreshInterval"
-              :items="refreshOptions"
-              :label="$t('RefreshInterval')"
-              type="number"
-              :suffix="$t('seconds')"
-            />
-
-            <v-combobox
-              v-model.number="ackTimeout"
-              :items="ackTimeoutOptions"
-              :label="$t('AckTimeout')"
-              type="number"
-              :suffix="$t('minutes')"
-            />
-
-            <v-combobox
-              v-model.number="shelveTimeout"
-              :items="shelveTimeoutOptions"
-              :label="$t('ShelveTimeout')"
-              type="number"
-              :suffix="$t('minutes')"
-            />
-          </v-layout>
-        </v-card-actions>
-      </v-flex>
+            <div>
+              <div class="text-h5">
+                {{ $t('LanguageSettings') }}
+              </div>
+            </div>
+          </v-card-title>
+          <v-card-actions class="pt-2">
+            <div class="preferences__fields">
+              <v-select
+                v-model="isLanguages"
+                :items="languages"
+                item-title="text"
+                :label="$t('Languages')"
+              />
+            </div>
+          </v-card-actions>
+        </v-col>
+      </v-row>
     </v-card>
 
     <v-card
       flat
-      class="pl-3"
+      class="pl-4"
     >
-      <v-flex
-        sm6
-        md4
-      >
-        <v-card-title
-          class="pb-0"
+      <v-row no-gutters>
+        <v-col
+          cols="12"
+          sm="6"
+          md="4"
         >
-          <div>
-            <div class="headline">
-              {{ $t('BlackoutSettings') }}
-            </div>
-          </div>
-        </v-card-title>
-        <v-card-actions>
-          <v-radio-group
-            class="mt-0"
+          <v-card-title
+            class="pb-0"
           >
-            <v-checkbox
-              v-model="blackoutStartNow"
-              :label="$t('BlackoutStartNow')"
-              hide-details
-              class="my-0"
-            />
-          </v-radio-group>
-        </v-card-actions>
-        <v-card-actions>
-          <v-layout column>
-            <v-combobox
-              v-model.number="blackoutPeriod"
-              :items="blackoutPeriodOptions"
-              :label="$t('BlackoutPeriod')"
-              type="number"
-              :suffix="$t('hours')"
-            />
-          </v-layout>
-        </v-card-actions>
-      </v-flex>
+            <div>
+              <div class="text-h5">
+                {{ $t('DateTimeSettings') }}
+              </div>
+            </div>
+          </v-card-title>
+          <v-card-actions class="pt-2">
+            <div class="preferences__fields">
+              <v-select
+                v-model="longDate"
+                :items="computedDateFormats"
+                item-title="text"
+                :label="$t('LongDate')"
+              />
+
+              <v-select
+                v-model="mediumDate"
+                :items="computedDateFormats"
+                item-title="text"
+                :label="$t('MediumDate')"
+              />
+
+              <v-select
+                v-model="shortTime"
+                :items="computedTimeFormats"
+                item-title="text"
+                :label="$t('ShortTime')"
+              />
+
+              <v-select
+                v-model="timezone"
+                :items="timezoneOptions"
+                item-title="text"
+                :label="$t('DisplayMode')"
+              />
+            </div>
+          </v-card-actions>
+        </v-col>
+      </v-row>
+    </v-card>
+
+    <v-card
+      flat
+      class="pl-4"
+    >
+      <v-row no-gutters>
+        <v-col
+          cols="12"
+          sm="6"
+          md="4"
+        >
+          <v-card-title
+            class="pb-0"
+          >
+            <div>
+              <div class="text-h5">
+                {{ $t('AlertSettings') }}
+              </div>
+            </div>
+          </v-card-title>
+          <v-card-actions class="pt-2">
+            <div class="preferences__checkboxes pb-7">
+              <v-checkbox
+                v-model="showAllowedEnvs"
+                :label="$t('ShowAllowedEnvs')"
+                hide-details
+              />
+              <v-checkbox
+                v-model="showNotesIcon"
+                :label="$t('ShowNotesIcon')"
+                :hint="$t('ShowNotesHint')"
+                persistent-hint
+              />
+            </div>
+          </v-card-actions>
+          <v-card-actions>
+            <div class="preferences__fields">
+              <v-select
+                v-model="fontFamily"
+                :items="computedFontFamilies"
+                item-title="text"
+                :label="$t('Font')"
+              />
+              <v-slider
+                :model-value="Number(edited('fontSize'))"
+                min="10"
+                max="30"
+                step="1"
+                show-ticks="always"
+                tick-size="2"
+                :ticks="fontSizeTicks"
+                thumb-label
+                thumb-size="14"
+                track-size="2"
+                color="primary"
+                track-color="grey-darken-2"
+                class="mx-0 mt-4 mb-1"
+                :label="$t('FontSize')"
+                @update:model-value="slide('fontSize', $event)"
+              />
+
+              <v-slider
+                :model-value="Number(edited('fontWeight'))"
+                min="100"
+                max="900"
+                step="100"
+                show-ticks="always"
+                tick-size="4"
+                :ticks="fontWeightTicks"
+                thumb-label
+                thumb-size="14"
+                track-size="2"
+                color="primary"
+                track-color="grey-darken-2"
+                class="mx-0 mt-4 mb-1"
+                :label="$t('FontWeight')"
+                @update:model-value="slide('fontWeight', $event)"
+              />
+
+              <v-combobox
+                :model-value="edited('rowsPerPage')"
+                :items="rowsPerPageItems"
+                :label="$t('PageRows')"
+                type="number"
+                :suffix="$t('rows')"
+                @update:model-value="typed('rowsPerPage', $event)"
+                @blur="commit('rowsPerPage')"
+                @keydown.enter="commit('rowsPerPage')"
+              />
+
+              <v-combobox
+                :model-value="edited('valueWidth')"
+                :items="valueWidthOptions"
+                :label="$t('ValueWidth')"
+                type="number"
+                suffix="px"
+                @update:model-value="typed('valueWidth', $event)"
+                @blur="commit('valueWidth')"
+                @keydown.enter="commit('valueWidth')"
+              />
+
+              <v-combobox
+                :model-value="edited('textWidth')"
+                :items="textWidthOptions"
+                :label="$t('DescriptionWidth')"
+                type="number"
+                suffix="px"
+                @update:model-value="typed('textWidth', $event)"
+                @blur="commit('textWidth')"
+                @keydown.enter="commit('textWidth')"
+              />
+
+              <v-combobox
+                :model-value="edited('refreshInterval')"
+                :items="refreshOptions"
+                :label="$t('RefreshInterval')"
+                type="number"
+                :suffix="$t('seconds')"
+                @update:model-value="typed('refreshInterval', $event)"
+                @blur="commit('refreshInterval')"
+                @keydown.enter="commit('refreshInterval')"
+              />
+
+              <v-combobox
+                :model-value="edited('ackTimeout')"
+                :items="ackTimeoutOptions"
+                :label="$t('AckTimeout')"
+                type="number"
+                :suffix="$t('minutes')"
+                @update:model-value="typed('ackTimeout', $event)"
+                @blur="commit('ackTimeout')"
+                @keydown.enter="commit('ackTimeout')"
+              />
+
+              <v-combobox
+                :model-value="edited('shelveTimeout')"
+                :items="shelveTimeoutOptions"
+                :label="$t('ShelveTimeout')"
+                type="number"
+                :suffix="$t('minutes')"
+                @update:model-value="typed('shelveTimeout', $event)"
+                @blur="commit('shelveTimeout')"
+                @keydown.enter="commit('shelveTimeout')"
+              />
+            </div>
+          </v-card-actions>
+        </v-col>
+      </v-row>
+    </v-card>
+
+    <v-card
+      flat
+      class="pl-4"
+    >
+      <v-row no-gutters>
+        <v-col
+          cols="12"
+          sm="6"
+          md="4"
+        >
+          <v-card-title
+            class="pb-0"
+          >
+            <div>
+              <div class="text-h5">
+                {{ $t('BlackoutSettings') }}
+              </div>
+            </div>
+          </v-card-title>
+          <v-card-actions class="pt-2">
+            <div class="preferences__checkboxes pb-7">
+              <v-checkbox
+                v-model="blackoutStartNow"
+                :label="$t('BlackoutStartNow')"
+                hide-details
+              />
+            </div>
+          </v-card-actions>
+          <v-card-actions>
+            <div class="preferences__fields">
+              <v-combobox
+                :model-value="edited('blackoutPeriod')"
+                :items="blackoutPeriodOptions"
+                :label="$t('BlackoutPeriod')"
+                type="number"
+                :suffix="$t('hours')"
+                @update:model-value="typed('blackoutPeriod', $event)"
+                @blur="commit('blackoutPeriod')"
+                @keydown.enter="commit('blackoutPeriod')"
+              />
+            </div>
+          </v-card-actions>
+        </v-col>
+      </v-row>
     </v-card>
 
     <v-card flat>
-      <v-flex
-        sm6
-        md4
-      >
-        <v-card-actions>
-          <v-spacer />
-          <v-btn
-            color="blue darken-1"
-            flat
-            @click="reset"
-          >
-            {{ $t('Reset') }}
-          </v-btn>
-        </v-card-actions>
-      </v-flex>
+      <v-row no-gutters>
+        <v-col
+          cols="12"
+          sm="6"
+          md="4"
+        >
+          <v-card-actions>
+            <v-spacer />
+            <v-btn
+              color="blue-darken-1"
+              variant="text"
+              @click="reset"
+            >
+              {{ $t('Reset') }}
+            </v-btn>
+          </v-card-actions>
+        </v-col>
+      </v-row>
     </v-card>
   </v-form>
 </template>
@@ -298,7 +343,7 @@ import i18n from '@/plugins/i18n'
 import debounce from 'lodash/debounce'
 
 export default {
-  data: vm => ({
+  data: () => ({
     mediumDateFormats: [
       'l',
       'L',
@@ -342,8 +387,17 @@ export default {
     ackTimeoutOptions: [0, 60, 120, 240, 480, 1440],  // minutes
     shelveTimeoutOptions: [60, 120, 240, 480, 1440],  // minutes
     blackoutPeriodOptions: [1, 2, 8, 24, 48],  // hours
+    // values being edited in sliders and comboboxes, shown until the saved
+    // preference comes back from the store
+    draft: {}
   }),
   computed: {
+    fontSizeTicks() {
+      return Object.fromEntries(this.fontSizeLabels.map((label, i) => [10 + i, label]))
+    },
+    fontWeightTicks() {
+      return Object.fromEntries(this.fontWeightLabels.map((label, i) => [100 + i * 100, label]))
+    },
     languages() {
       return [
         { text: i18n.t('English'), value: 'en' },
@@ -469,7 +523,8 @@ export default {
       const defaultFontFamily = this.$store.getters.getConfig('font')['font-family']
       return [
         {text: defaultFontFamily.split(',')[0].replace(/"/g, ''), value: defaultFontFamily},
-        ...this.webSafeFontFamilies
+        // the configured font is often one of the web safe fonts, list it once
+        ...this.webSafeFontFamilies.filter(f => f.value !== defaultFontFamily)
       ]
     },
     fontFamily: {
@@ -601,15 +656,78 @@ export default {
       }
     }
   },
+  created() {
+    // a saved value coming back from the store replaces the edited one
+    const edited = [
+      'fontSize',
+      'fontWeight',
+      'rowsPerPage',
+      'valueWidth',
+      'textWidth',
+      'refreshInterval',
+      'ackTimeout',
+      'shelveTimeout',
+      'blackoutPeriod'
+    ]
+    edited.forEach(name => this.$watch(name, () => delete this.draft[name]))
+  },
   mounted() {
     this.$store.dispatch('getUserPrefs')
   },
   methods: {
+    edited(name) {
+      return name in this.draft ? this.draft[name] : this[name]
+    },
+    slide(name, value) {
+      // the slider moves at once, the (debounced) setter saves it later
+      this.draft[name] = value
+      this[name] = value
+    },
+    typed(name, value) {
+      // an item picked from the list is saved at once; typed text (a string)
+      // is saved on blur or enter, like the Vuetify 1.5 combobox did
+      if (typeof value === 'number') {
+        this.draft[name] = value
+        if (value !== this[name]) this[name] = value
+      } else {
+        this.draft[name] = value ?? ''
+      }
+    },
+    commit(name) {
+      const text = this.draft[name]
+      if (typeof text !== 'string') return
+      const value = Number(text)
+      if (text.trim() === '' || isNaN(value)) {
+        delete this.draft[name]
+        return
+      }
+      this.draft[name] = value
+      if (value !== this[name]) this[name] = value
+    },
     reset() {
+      this.draft = {}
       this.$store.dispatch('resetUserPrefs')
     }
   }
 }
 </script>
 
-<style></style>
+<style>
+.preferences .v-card-actions > .preferences__fields,
+.preferences .v-card-actions > .preferences__checkboxes {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+/* Vuetify 1.5 slider: 16px between label and track, fill as thin as the
+   track, grey tick labels */
+.preferences .v-slider__label {
+  margin-inline-end: 0;
+}
+.preferences .v-slider.v-input--horizontal .v-slider-track__fill {
+  height: var(--v-slider-track-size);
+}
+.preferences .v-slider-track__tick-label {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+</style>

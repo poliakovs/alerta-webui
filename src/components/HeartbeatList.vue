@@ -1,40 +1,55 @@
 <template>
-  <v-card>
-    <v-card-title class="title heartbeat-toolbar">
-      <span>{{ $t('Heartbeats') }}</span>
+  <v-card class="heartbeat-list">
+    <v-card-title class="text-h6">
+      {{ $t('Heartbeats') }}
       <v-spacer />
       <v-btn-toggle
         v-model="status"
-        class="heartbeat-status-filter"
+        class="status-toggle"
+        density="compact"
+        rounded="sm"
+        variant="text"
+        :elevation="status && status.length ? 2 : 0"
         multiple
       >
-        <v-btn
-          value="ok"
-          variant="text"
-          :title="$t('OK')"
-        >
-          <v-icon>check_circle</v-icon>
-        </v-btn>
-        <v-btn
-          value="slow"
-          variant="text"
-          :title="$t('Slow')"
-        >
-          <v-icon>access_time</v-icon>
-        </v-btn>
-        <v-btn
-          value="expired"
-          variant="text"
-          :title="$t('Expired')"
-        >
-          <v-icon>timer_off</v-icon>
-        </v-btn>
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              value="ok"
+            >
+              <v-icon>check_circle</v-icon>
+            </v-btn>
+          </template>
+          <span>{{ $t('OK') }}</span>
+        </v-tooltip>
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              value="slow"
+            >
+              <v-icon>access_time</v-icon>
+            </v-btn>
+          </template>
+          <span>{{ $t('Slow') }}</span>
+        </v-tooltip>
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              value="expired"
+            >
+              <v-icon>timer_off</v-icon>
+            </v-btn>
+          </template>
+          <span>{{ $t('Expired') }}</span>
+        </v-tooltip>
       </v-btn-toggle>
       <v-spacer />
       <v-text-field
         v-model="search"
-        class="heartbeat-search"
-        append-icon="search"
+        append-inner-icon="search"
         :label="$t('Search')"
         single-line
         hide-details
@@ -42,107 +57,105 @@
     </v-card-title>
 
     <v-data-table
+      v-model:page="page"
+      v-model:items-per-page="itemsPerPage"
+      v-model:sort-by="sortBy"
       :headers="computedHeaders"
       :items="heartbeats"
-      :rows-per-page-items="rowsPerPageItems"
-      :pagination.sync="pagination"
-      class="px-2 heartbeat-table"
+      :items-per-page-options="rowsPerPageItems"
+      class="px-2"
       :search="search"
       :loading="isLoading"
       must-sort
-      sort-icon="arrow_drop_down"
     >
-      <template
-        #items="props"
-      >
-        <td>{{ props.item.origin }}</td>
-        <td
-          v-if="$config.customer_views"
-        >
-          {{ props.item.customer }}
-        </td>
-        <td>
-          <v-chip
-            v-for="tag in props.item.tags"
-            :key="tag"
-            label
-            small
+      <template #item="{ item }">
+        <tr>
+          <td>{{ item.origin }}</td>
+          <td
+            v-if="$config.customer_views"
           >
-            <v-icon left>
-              label
-            </v-icon>{{ tag }}
-          </v-chip>
-        </td>
-        <td>
-          {{ props.item.attributes }}
-        </td>
-        <td>
-          <date-time
-            :value="props.item.createTime"
-            format="mediumDate"
-          />
-        </td>
-        <td>
-          <date-time
-            :value="props.item.receiveTime"
-            format="mediumDate"
-          />
-        </td>
-        <td>
-          {{ diffTime(props.item.createTime, props.item.receiveTime) }} ms
-        </td>
-        <td
-          class="text-xs-center text-no-wrap"
-        >
-          {{ timeoutLeft(props.item) | hhmmss }}
-        </td>
-        <td>
-          {{ props.item.receiveTime | timeago }}
-        </td>
-        <td>
-          <span :class="['label', 'label-' + props.item.status.toLowerCase()]">
-            {{ props.item.status | capitalize }}
-          </span>
-        </td>
-        <td class="text-no-wrap">
-          <v-btn
-            v-has-perms.disable="'write:heartbeats'"
-            icon
-            class="btn--plain mr-0"
-            @click="deleteItem(props.item)"
-          >
-            <v-icon
-              small
-              color="grey darken-3"
+            {{ item.customer }}
+          </td>
+          <td>
+            <v-chip
+              v-for="tag in item.tags"
+              :key="tag"
+              :label="true"
+              size="small"
             >
-              delete
-            </v-icon>
-          </v-btn>
-        </td>
+              <v-icon start>
+                label
+              </v-icon>{{ tag }}
+            </v-chip>
+          </td>
+          <td>
+            {{ item.attributes }}
+          </td>
+          <td>
+            <date-time
+              :value="item.createTime"
+              format="mediumDate"
+            />
+          </td>
+          <td>
+            <date-time
+              :value="item.receiveTime"
+              format="mediumDate"
+            />
+          </td>
+          <td>
+            {{ diffTime(item.createTime, item.receiveTime) }} ms
+          </td>
+          <td
+            class="text-center text-no-wrap"
+          >
+            {{ $filters.hhmmss(timeoutLeft(item)) }}
+          </td>
+          <td>
+            {{ $filters.timeago(item.receiveTime) }}
+          </td>
+          <td>
+            <span :class="['label', 'label-' + item.status.toLowerCase()]">
+              {{ $filters.capitalize(item.status) }}
+            </span>
+          </td>
+          <td class="text-no-wrap">
+            <v-btn
+              v-has-perms.disable="'write:heartbeats'"
+              icon
+              variant="text"
+              class="btn--plain mr-0"
+              @click="deleteItem(item)"
+            >
+              <v-icon
+                size="small"
+                color="grey-darken-3"
+              >
+                delete
+              </v-icon>
+            </v-btn>
+          </td>
+        </tr>
       </template>
-      <template slot="no-data">
+      <template #no-data>
         <v-alert
-          :value="true"
           color="error"
           icon="warning"
         >
-          {{ $t('NoDisplay') }}
+          <template v-if="search">
+            {{ $t('SearchNoResult1') }} "{{ search }}" {{ $t('SearchNoResult2') }}
+          </template>
+          <template v-else>
+            {{ $t('NoDisplay') }}
+          </template>
         </v-alert>
       </template>
-      <v-alert
-        slot="no-results"
-        :value="true"
-        color="error"
-        icon="warning"
-      >
-        {{ $t('SearchNoResult1') }} "{{ search }}" {{ $t('SearchNoResult2') }}
-      </v-alert>
     </v-data-table>
   </v-card>
 </template>
 
 <script>
-import DateTime from './lib/DateTime'
+import DateTime from './lib/DateTime.vue'
 import moment from 'moment'
 import i18n from '@/plugins/i18n'
 
@@ -151,29 +164,24 @@ export default {
     DateTime
   },
   data: () => ({
-    descending: true,
     page: 1,
-    rowsPerPageItems: [10, 20, 30, 40, 50],
-    pagination: {
-      sortBy: 'receiveTime',
-      descending: true,
-      rowsPerPage: 20
-    },
-    // totalItems: number,
+    itemsPerPage: 20,
+    sortBy: [{ key: 'receiveTime', order: 'desc' }],
+    rowsPerPageItems: [10, 20, 30, 40, 50, 100, { value: -1, title: 'All' }],
     status: ['ok', 'slow', 'expired'],
     search: '',
     headers: [
-      { text: i18n.t('Origin'), value: 'origin' },
-      { text: i18n.t('Customer'), value: 'customer' },
-      { text: i18n.t('Tags'), value: 'tags' },
-      { text: i18n.t('Attributes'), value: 'attributes' },
-      { text: i18n.t('CreateTime'), value: 'createTime' },
-      { text: i18n.t('ReceiveTime'), value: 'receiveTime' },
-      { text: i18n.t('Latency'), value: 'latency' },
-      { text: i18n.t('Timeout'), value: 'timeout' },
-      { text: i18n.t('Since'), value: 'since' },
-      { text: i18n.t('Status'), value: 'status' },
-      { text: i18n.t('Actions'), value: 'name', sortable: false }
+      { title: i18n.t('Origin'), key: 'origin' },
+      { title: i18n.t('Customer'), key: 'customer' },
+      { title: i18n.t('Tags'), key: 'tags' },
+      { title: i18n.t('Attributes'), key: 'attributes' },
+      { title: i18n.t('CreateTime'), key: 'createTime' },
+      { title: i18n.t('ReceiveTime'), key: 'receiveTime' },
+      { title: i18n.t('Latency'), key: 'latency' },
+      { title: i18n.t('Timeout'), key: 'timeout' },
+      { title: i18n.t('Since'), key: 'since' },
+      { title: i18n.t('Status'), key: 'status' },
+      { title: i18n.t('Actions'), key: 'actions', sortable: false }
     ]
   }),
   computed: {
@@ -181,7 +189,7 @@ export default {
       return this.$store.state.heartbeats.heartbeats.filter(hb => !this.status || this.status.includes(hb.status))
     },
     computedHeaders() {
-      return this.headers.filter(h => !this.$config.customer_views ? h.value != 'customer' : true)
+      return this.headers.filter(h => !this.$config.customer_views ? h.key != 'customer' : true)
     },
     isLoading() {
       return this.$store.state.heartbeats.isLoading
@@ -218,29 +226,28 @@ export default {
 </script>
 
 <style>
-.heartbeat-toolbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+/* the 1.5 search field started from the input's intrinsic width before growing */
+.heartbeat-list .v-card-title > .v-text-field {
+  flex-basis: 194px;
 }
 
-.heartbeat-status-filter {
-  flex: 0 0 auto;
-  background: transparent !important;
+/* Vuetify 1.5 button toggle: 36px high, 40px buttons, faded when off */
+.heartbeat-list .status-toggle .v-btn {
+  min-width: 0;
+  padding: 0 8px;
+  opacity: 0.4;
 }
 
-.heartbeat-search {
-  flex: 1 1 280px;
-  max-width: 480px;
+.heartbeat-list .status-toggle .v-btn.v-btn--active {
+  opacity: 1;
 }
 
-.heartbeat-table tbody td {
-  white-space: nowrap;
+.heartbeat-list .status-toggle .v-btn:not(:last-child) {
+  border-inline-end: 1px solid transparent;
 }
 
-.heartbeat-table .v-chip {
-  margin-inline-end: 4px;
+.heartbeat-list .status-toggle .v-btn.v-btn--active:not(:last-child) {
+  border-inline-end-color: rgba(0, 0, 0, 0.26);
 }
 
 .label {

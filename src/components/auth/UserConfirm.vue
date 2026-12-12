@@ -1,45 +1,40 @@
 <template>
-  <v-container
-    grid-list-sm
-    fill-height
-  >
-    <v-layout
-      align-center
-      row
-      wrap
+  <v-container class="fill-height pa-6">
+    <v-row
+      align="center"
+      class="fill-height"
+      no-gutters
     >
-      <v-flex
-        xs12
-        sm8
-        offset-xs0
-        offset-sm2
+      <v-col
+        cols="12"
+        sm="8"
+        offset-sm="2"
       >
         <div v-show="message">
-          <p class="text-xs-center headline font-weight-medium">
+          <p class="text-center text-h5 font-weight-medium mb-4">
             {{ $t('Thanks') }} {{ message }}{{ $t('YouCanNowLogin1') }} <a href="/login">
               {{ $t('YouCanNowLogin2') }}
             </a>
           </p>
         </div>
         <div v-show="error">
-          <p class="text-xs-center headline font-weight-medium">
+          <p class="text-center text-h5 font-weight-medium mb-4">
             {{ $t('EmailConfirmFailed') }}
             <a href="/">
               {{ $t('TryAgain') }}
             </a>
           </p>
-          <p class="text-xs-center subheading font-weight-medium">
+          <p class="text-center text-subtitle-1 font-weight-medium mb-4">
             {{ $t('Error') }}: {{ error }}
           </p>
         </div>
-      </v-flex>
-      <v-flex
-        xs12
-        sm8
-        offset-xs0
-        offset-sm2
+      </v-col>
+      <v-col
+        cols="12"
+        sm="8"
+        offset-sm="2"
       />
-    </v-layout>
+    </v-row>
   </v-container>
 </template>
 

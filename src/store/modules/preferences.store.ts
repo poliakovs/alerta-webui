@@ -1,5 +1,5 @@
 import UsersApi from '@/services/api/user.service'
-import stateMerge from 'vue-object-merge'
+import stateMerge from '@/common/stateMerge'
 import i18n from '@/plugins/i18n'
 
 const getDefaults = () => {

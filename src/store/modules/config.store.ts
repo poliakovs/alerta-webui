@@ -1,4 +1,4 @@
-import stateMerge from 'vue-object-merge'
+import stateMerge from '@/common/stateMerge'
 
 const state = {
   endpoint: 'http://local.alerta.io:8080',

@@ -8,15 +8,16 @@
 </template>
 
 <script lang="ts">
-import { Options, Vue, Prop } from 'vue-property-decorator'
+import { defineComponent } from 'vue'
 import AlertDetail from '@/components/AlertDetail.vue'
 
-@Options({
+export default defineComponent({
+  name: 'Alert',
   components: {
     AlertDetail
+  },
+  props: {
+    id: { type: String, required: false, default: undefined }
   }
 })
-export default class Alert extends Vue {
-  @Prop() public id!: string
-}
 </script>

@@ -21,21 +21,23 @@ if (language.length > 2) {
   language = language.split('_')[0]
 }
 
-// variable i18n for translation
+// Composition API mode (legacy mode is removed in vue-i18n 12); templates keep
+// using $t through globalInjection.
 const plugin: any = createI18n({
-  legacy: true,
+  legacy: false,
+  globalInjection: true,
   locale: language,
   fallbackLocale: 'en', // set fallback locale
   messages: loadLocaleMessages
 })
 
-// Preserve the small legacy API used by store modules and Options API data.
+// Keep the small i18n.t() / i18n.locale API used by store modules and scripts.
 const i18n: any = plugin
 i18n.t = (...args: any[]) => plugin.global.t(...args)
 Object.defineProperty(i18n, 'locale', {
-  get: () => plugin.global.locale,
+  get: () => plugin.global.locale.value,
   set: value => {
-    plugin.global.locale = value
+    plugin.global.locale.value = value
   }
 })
 

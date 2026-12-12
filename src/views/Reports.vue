@@ -1,24 +1,21 @@
 <template>
   <div class="reports">
     <v-card>
-      <v-card-title class="title">
+      <v-card-title class="text-h6">
         {{ $t('Reports') }}
         <v-spacer />
         <div class="report-page-size">
           <v-select
-            :model-value="rowsPerPage"
+            v-model="rowsPerPage"
             :items="rowsPerPageItems"
-            :label="$t('Top')"
-            density="compact"
-            hide-details
-            type="number"
-            @update:model-value="rowsPerPage = Number($event)"
+            :prefix="$t('Top')"
           />
         </div>
 
         <v-btn
-          flat
           icon
+          variant="text"
+          class="mx-2"
           :class="{ 'filter-active': isActive }"
           @click="sidesheet = !sidesheet"
         >
@@ -31,10 +28,7 @@
       <top-standing />
     </v-card>
 
-    <report-filter
-      :model-value="sidesheet"
-      @update:model-value="sidesheet = $event"
-    />
+    <report-filter v-model="sidesheet" />
   </div>
 </template>
 
@@ -43,8 +37,6 @@ import TopOffenders from '@/components/reports/TopOffenders.vue'
 import TopFlapping from '@/components/reports/TopFlapping.vue'
 import TopStanding from '@/components/reports/TopStanding.vue'
 import ReportFilter from '@/components/reports/ReportFilter.vue'
-
-import i18n from '@/plugins/i18n'
 
 export default {
   components: {
@@ -79,8 +71,40 @@ export default {
 </script>
 
 <style scoped>
+/* the filter drawer is absolutely positioned over the report cards */
+.reports {
+  position: relative;
+}
+
+/* same width as the xs1 flex column used with Vuetify 1.5 */
 .report-page-size {
-  width: 120px;
-  margin-right: 8px;
+  flex: 0 0 8.333333%;
+  max-width: 8.333333%;
+}
+
+/* red dot on the filter button; v-btn uses ::after for its focus ring, so reset that */
+.filter-active::after {
+  background-color: rgb(255, 82, 82);
+  border: 0;
+  border-radius: 50%;
+  box-sizing: border-box;
+  content: " ";
+  height: 8px;
+  left: auto;
+  opacity: 1;
+  position: absolute;
+  right: 7px;
+  top: 9px;
+  width: 8px;
+}
+
+/* 1.5 card titles used the body line height (Vuetify 3 sets 1.6 inside cards) */
+.reports :deep(.v-card .v-card-title) {
+  line-height: 1.5;
+}
+
+/* Vuetify 1.5 coloured links with the primary theme colour */
+.reports :deep(a) {
+  color: rgb(var(--v-theme-primary));
 }
 </style>

@@ -1,21 +1,17 @@
 <template>
-  <v-container
-    grid-list-sm
-    fill-height
-  >
-    <v-layout
-      align-center
-      row
-      wrap
+  <v-container class="fill-height pa-6">
+    <v-row
+      align="center"
+      class="fill-height"
+      no-gutters
     >
-      <v-flex
+      <v-col
         v-if="isBasicAuth"
-        xs12
-        sm8
-        offset-xs0
-        offset-sm2
+        cols="12"
+        sm="8"
+        offset-sm="2"
       >
-        <p class="text-xs-center headline font-weight-medium">
+        <p class="text-center text-h5 font-weight-medium mb-4">
           {{ $t('LoginToContinue') }}
         </p>
         <v-form @submit.prevent="login()">
@@ -25,16 +21,16 @@
             type="text"
             :label="$t('Username')"
             prepend-inner-icon="alternate_email"
-            outline
+            variant="outlined"
           />
           <v-text-field
             v-model="password"
             name="password"
             :type="showPassword ? 'text' : 'password'"
             :label="$t('Password')"
-            :append-icon="showPassword ? 'visibility_off' : 'visibility'"
-            outline
-            @click:append="showPassword = !showPassword"
+            :append-inner-icon="showPassword ? 'visibility_off' : 'visibility'"
+            variant="outlined"
+            @click:append-inner="showPassword = !showPassword"
           />
           <v-btn
             block
@@ -44,9 +40,9 @@
             {{ $t('LogIn') }}
           </v-btn>
         </v-form>
-        <div class="text-xs-center">
+        <div class="text-center">
           <v-btn
-            flat
+            variant="text"
             color="primary"
             to="/signup"
             :disabled="!signupEnabled"
@@ -54,37 +50,36 @@
             {{ $t('CreateAccount') }}
           </v-btn>
           <v-btn
-            flat
+            variant="text"
             color="primary"
             to="/forgot"
           >
             {{ $t('ForgotPassword') }}
           </v-btn>
         </div>
-      </v-flex>
+      </v-col>
 
-      <v-flex
+      <v-col
         v-else-if="$config.provider == 'saml2'"
-        xs12
-        sm8
-        offset-xs0
-        offset-sm2
+        cols="12"
+        sm="8"
+        offset-sm="2"
       >
         <div>
-          <p class="text-xs-center headline font-weight-medium">
+          <p class="text-center text-h5 font-weight-medium mb-4">
             SAML2 Authentication uses pop-up windows.
           </p>
-          <p class="text-xs-center subheading font-weight-medium">
+          <p class="text-center text-subtitle-1 font-weight-medium mb-4">
             Please allow pop-ups from <kbd>{{ host }}</kbd>
           </p>
         </div>
         <div v-show="message && !error">
-          <p class="text-xs-center headline font-weight-medium">
+          <p class="text-center text-h5 font-weight-medium mb-4">
             {{ message }}
           </p>
         </div>
         <div v-show="error">
-          <p class="text-xs-center headline font-weight-medium">
+          <p class="text-center text-h5 font-weight-medium mb-4">
             {{ $t('UnspecifiedProblem') }}
             <a
               href="#"
@@ -93,24 +88,23 @@
               {{ $t('TryAgain') }}
             </a>
           </p>
-          <p class="text-xs-center subheading font-weight-medium">
+          <p class="text-center text-subtitle-1 font-weight-medium mb-4">
             {{ $t('Error') }}: {{ error }}
           </p>
         </div>
-      </v-flex>
+      </v-col>
 
-      <v-flex
+      <v-col
         v-else-if="$config.provider == 'cas'"
-        xs12
-        sm8
-        offset-xs0
-        offset-sm2
+        cols="12"
+        sm="8"
+        offset-sm="2"
       >
         <div v-show="message && !error">
-          <p class="text-xs-center headline font-weight-medium">
+          <p class="text-center text-h5 font-weight-medium mb-4">
             {{ message }}
           </p>
-          <div class="text-xs-center">
+          <div class="text-center">
             <v-progress-circular
               indeterminate
               color="primary"
@@ -118,29 +112,28 @@
           </div>
         </div>
         <div v-show="error">
-          <p class="text-xs-center headline font-weight-medium">
+          <p class="text-center text-h5 font-weight-medium mb-4">
             {{ $t('UnspecifiedProblem') }}
           </p>
-          <p class="text-xs-center subheading font-weight-medium">
+          <p class="text-center text-subtitle-1 font-weight-medium mb-4">
             {{ $t('Error') }}: {{ error }}
           </p>
         </div>
-      </v-flex>
+      </v-col>
 
-      <v-flex
+      <v-col
         v-else
-        xs12
-        sm8
-        offset-xs0
-        offset-sm2
+        cols="12"
+        sm="8"
+        offset-sm="2"
       >
         <div v-show="message && !error">
-          <p class="text-xs-center headline font-weight-medium">
+          <p class="text-center text-h5 font-weight-medium mb-4">
             {{ message }}
           </p>
         </div>
         <div v-show="error">
-          <p class="text-xs-center headline font-weight-medium">
+          <p class="text-center text-h5 font-weight-medium mb-4">
             {{ $t('UnspecifiedProblem') }}
             <a
               href="#"
@@ -149,19 +142,18 @@
               {{ $t('TryAgain') }}
             </a>
           </p>
-          <p class="text-xs-center subheading font-weight-medium">
+          <p class="text-center text-subtitle-1 font-weight-medium mb-4">
             {{ $t('Error') }}: {{ error }}
           </p>
         </div>
-      </v-flex>
+      </v-col>
 
-      <v-flex
-        xs12
-        sm8
-        offset-xs0
-        offset-sm2
+      <v-col
+        cols="12"
+        sm="8"
+        offset-sm="2"
       />
-    </v-layout>
+    </v-row>
   </v-container>
 </template>
 

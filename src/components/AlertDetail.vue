@@ -1,5 +1,6 @@
 <template>
   <v-card
+    class="alert-detail"
     flat
   >
     <v-card
@@ -8,220 +9,238 @@
     >
       <v-toolbar
         :color="isDark ? '#616161' : '#eeeeee'"
-        dense
+        density="compact"
+        elevation="4"
       >
         <v-btn
           icon
+          variant="text"
           @click="dialog = false"
         >
           <v-icon>arrow_back</v-icon>
         </v-btn>
 
-        <v-tooltip bottom>
-          <v-btn
-            slot="activator"
-            :disabled="!isAcked(item.status) && !isClosed(item.status)"
-            icon
-            class="btn--plain px-1 mx-0"
-            @click="takeAction(item.id, 'open')"
-          >
-            <v-icon
-              size="20px"
-            >
-              refresh
-            </v-icon>
-          </v-btn>
+        <!-- buttons that can be disabled sit in a span so their tooltip still shows -->
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <span v-bind="props">
+              <v-btn
+                :disabled="!isAcked(item.status) && !isClosed(item.status)"
+                icon
+                variant="text"
+                class="btn--plain px-1 mx-0"
+                @click="takeAction(item.id, 'open')"
+              >
+                <v-icon size="20px">
+                  refresh
+                </v-icon>
+              </v-btn>
+            </span>
+          </template>
           <span>{{ $t('Open') }}</span>
         </v-tooltip>
 
-        <v-tooltip bottom>
-          <v-btn
-            v-show="!isWatched(item.tags)"
-            slot="activator"
-            icon
-            class="btn--plain px-1 mx-0"
-            @click="watchAlert(item.id)"
-          >
-            <v-icon
-              size="20px"
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <v-btn
+              v-show="!isWatched(item.tags)"
+              v-bind="props"
+              icon
+              variant="text"
+              class="btn--plain px-1 mx-0"
+              @click="watchAlert(item.id)"
             >
-              visibility
-            </v-icon>
-          </v-btn>
+              <v-icon size="20px">
+                visibility
+              </v-icon>
+            </v-btn>
+          </template>
           <span>{{ $t('Watch') }}</span>
         </v-tooltip>
 
-        <v-tooltip bottom>
-          <v-btn
-            v-show="isWatched(item.tags)"
-            slot="activator"
-            icon
-            class="btn--plain px-1 mx-0"
-            @click="unwatchAlert(item.id)"
-          >
-            <v-icon
-              size="20px"
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <v-btn
+              v-show="isWatched(item.tags)"
+              v-bind="props"
+              icon
+              variant="text"
+              class="btn--plain px-1 mx-0"
+              @click="unwatchAlert(item.id)"
             >
-              visibility_off
-            </v-icon>
-          </v-btn>
+              <v-icon size="20px">
+                visibility_off
+              </v-icon>
+            </v-btn>
+          </template>
           <span>{{ $t('Unwatch') }}</span>
         </v-tooltip>
 
-        <v-tooltip bottom>
-          <v-btn
-            v-show="!isAcked(item.status)"
-            slot="activator"
-            :disabled="!isOpen(item.status)"
-            icon
-            class="btn--plain px-1 mx-0"
-            @click="ackAlert(item.id)"
-          >
-            <v-icon
-              size="20px"
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <span
+              v-show="!isAcked(item.status)"
+              v-bind="props"
             >
-              check
-            </v-icon>
-          </v-btn>
+              <v-btn
+                :disabled="!isOpen(item.status)"
+                icon
+                variant="text"
+                class="btn--plain px-1 mx-0"
+                @click="ackAlert(item.id)"
+              >
+                <v-icon size="20px">
+                  check
+                </v-icon>
+              </v-btn>
+            </span>
+          </template>
           <span>{{ $t('Ack') }}</span>
         </v-tooltip>
 
-        <v-tooltip bottom>
-          <v-btn
-            v-show="isAcked(item.status)"
-            slot="activator"
-            icon
-            class="btn--plain px-1 mx-0"
-            @click="takeAction(item.id, 'unack')"
-          >
-            <v-icon
-              size="20px"
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <v-btn
+              v-show="isAcked(item.status)"
+              v-bind="props"
+              icon
+              variant="text"
+              class="btn--plain px-1 mx-0"
+              @click="takeAction(item.id, 'unack')"
             >
-              undo
-            </v-icon>
-          </v-btn>
+              <v-icon size="20px">
+                undo
+              </v-icon>
+            </v-btn>
+          </template>
           <span>{{ $t('Unack') }}</span>
         </v-tooltip>
 
-        <v-tooltip bottom>
-          <v-btn
-            v-show="!isShelved(item.status)"
-            slot="activator"
-            :disabled="!isOpen(item.status) && !isAcked(item.status)"
-            icon
-            class="btn--plain px-1 mx-0"
-            @click="shelveAlert(item.id)"
-          >
-            <v-icon
-              size="20px"
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <span
+              v-show="!isShelved(item.status)"
+              v-bind="props"
             >
-              schedule
-            </v-icon>
-          </v-btn>
+              <v-btn
+                :disabled="!isOpen(item.status) && !isAcked(item.status)"
+                icon
+                variant="text"
+                class="btn--plain px-1 mx-0"
+                @click="shelveAlert(item.id)"
+              >
+                <v-icon size="20px">
+                  schedule
+                </v-icon>
+              </v-btn>
+            </span>
+          </template>
           <span>{{ $t('Shelve') }}</span>
         </v-tooltip>
 
-        <v-tooltip bottom>
-          <v-btn
-            v-show="isShelved(item.status)"
-            slot="activator"
-            icon
-            class="btn--plain px-1 mx-0"
-            @click="takeAction(item.id, 'unshelve')"
-          >
-            <v-icon
-              size="20px"
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <v-btn
+              v-show="isShelved(item.status)"
+              v-bind="props"
+              icon
+              variant="text"
+              class="btn--plain px-1 mx-0"
+              @click="takeAction(item.id, 'unshelve')"
             >
-              restore
-            </v-icon>
-          </v-btn>
+              <v-icon size="20px">
+                restore
+              </v-icon>
+            </v-btn>
+          </template>
           <span>{{ $t('Unshelve') }}</span>
         </v-tooltip>
 
-        <v-tooltip bottom>
-          <v-btn
-            slot="activator"
-            :disabled="isClosed(item.status)"
-            icon
-            class="btn--plain px-1 mx-0"
-            @click="takeAction(item.id, 'close')"
-          >
-            <v-icon
-              size="20px"
-            >
-              highlight_off
-            </v-icon>
-          </v-btn>
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <span v-bind="props">
+              <v-btn
+                :disabled="isClosed(item.status)"
+                icon
+                variant="text"
+                class="btn--plain px-1 mx-0"
+                @click="takeAction(item.id, 'close')"
+              >
+                <v-icon size="20px">
+                  highlight_off
+                </v-icon>
+              </v-btn>
+            </span>
+          </template>
           <span>{{ $t('Close') }}</span>
         </v-tooltip>
 
-        <v-tooltip bottom>
-          <v-btn
-            slot="activator"
-            icon
-            class="btn--plain px-1 mx-0"
-            @click="deleteAlert(item.id)"
-          >
-            <v-icon
-              size="20px"
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              icon
+              variant="text"
+              class="btn--plain px-1 mx-0"
+              @click="deleteAlert(item.id)"
             >
-              delete
-            </v-icon>
-          </v-btn>
+              <v-icon size="20px">
+                delete
+              </v-icon>
+            </v-btn>
+          </template>
           <span>{{ $t('Delete') }}</span>
         </v-tooltip>
 
-        <v-tooltip
-          :key="copyIconText"
-          bottom
-        >
-          <v-btn
-            slot="activator"
-            icon
-            class="btn--plain px-1 mx-0"
-            @click="clipboardCopy(item)"
-          >
-            <v-icon
-              size="20px"
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              icon
+              variant="text"
+              class="btn--plain px-1 mx-0"
+              @click="clipboardCopy(item)"
             >
-              content_copy
-            </v-icon>
-          </v-btn>
+              <v-icon size="20px">
+                content_copy
+              </v-icon>
+            </v-btn>
+          </template>
           <span>{{ copyIconText }}</span>
         </v-tooltip>
 
-        <v-tooltip bottom>
-          <v-menu
-            slot="activator"
-            bottom
-            left
-          >
-            <v-btn
-              slot="activator"
-              icon
-              class="btn--plain px-1 mx-0"
-            >
-              <v-icon>
-                more_vert
-              </v-icon>
-            </v-btn>
+        <v-menu
+          location="top end"
+          origin="top end"
+        >
+          <template #activator="{ props: menuProps }">
+            <v-tooltip location="bottom">
+              <template #activator="{ props: tooltipProps }">
+                <v-btn
+                  v-bind="mergeProps(menuProps, tooltipProps)"
+                  icon
+                  variant="text"
+                  class="btn--plain px-1 mx-0"
+                >
+                  <v-icon>more_vert</v-icon>
+                </v-btn>
+              </template>
+              <span>{{ $t('More') }}</span>
+            </v-tooltip>
+          </template>
 
-            <v-list
-              subheader
+          <v-list>
+            <v-list-subheader>Actions</v-list-subheader>
+            <v-divider />
+            <v-list-item
+              v-for="(action, i) in actions"
+              :key="i"
+              @click="takeAction(item.id, action)"
             >
-              <v-subheader>Actions</v-subheader>
-              <v-divider />
-              <v-list-tile
-                v-for="(action, i) in actions"
-                :key="i"
-                @click="takeAction(item.id, action)"
-              >
-                <v-list-tile-title>{{ action | splitCaps }}</v-list-tile-title>
-              </v-list-tile>
-            </v-list>
-          </v-menu>
-          <span>{{ $t('More') }}</span>
-        </v-tooltip>
+              <v-list-item-title>{{ $filters.splitCaps(action) }}</v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-menu>
       </v-toolbar>
 
       <v-card
@@ -231,10 +250,20 @@
           v-model="active"
           grow
         >
-          <v-tab ripple>
+          <v-tab value="details">
             <v-icon>info</v-icon>&nbsp;{{ $t('Details') }}
           </v-tab>
-          <v-tab-item
+          <v-tab value="history">
+            <v-icon>history</v-icon>&nbsp;{{ $t('History') }}
+          </v-tab>
+          <v-tab value="data">
+            <v-icon>assessment</v-icon>&nbsp;{{ $t('Data') }}
+          </v-tab>
+        </v-tabs>
+
+        <v-tabs-window v-model="active">
+          <v-tabs-window-item
+            value="details"
             :transition="false"
             :reverse-transition="false"
           >
@@ -244,24 +273,24 @@
               <v-alert
                 v-for="note in notes"
                 :key="note.id"
-                :value="true"
-                dismissible
+                closable
+                close-icon="cancel"
                 type="info"
                 class="ma-1"
-                @input="deleteNote(item.id, note.id)"
+                @click:close="deleteNote(item.id, note.id)"
               >
                 <b>{{ note.user || 'Anonymous' }}</b> {{ $t('addedNoteOn') }}
                 <span v-if="note.updateTime">
                   <b><date-time
                     :value="note.updateTime"
                     format="longDate"
-                  /></b> ({{ note.updateTime | timeago }})<br>
+                  /></b> ({{ $filters.timeago(note.updateTime) }})<br>
                 </span>
                 <span v-else>
                   <b><date-time
                     :value="note.createTime"
                     format="longDate"
-                  /></b> ({{ note.createTime | timeago }})<br>
+                  /></b> ({{ $filters.timeago(note.createTime) }})<br>
                 </span>
                 <i>{{ note.text }}</i>
               </v-alert>
@@ -272,558 +301,639 @@
                 :key="note.index"
                 type="info"
                 class="ma-1"
-                :value="true"
               >
                 <b>{{ note.user || 'Anonymous' }}</b> {{ $t('addedNoteOn') }}
                 <b><date-time
                   v-if="note.updateTime"
                   :value="note.updateTime"
                   format="longDate"
-                /></b> ({{ note.updateTime | timeago }})<br>
+                /></b> ({{ $filters.timeago(note.updateTime) }})<br>
                 <i>{{ note.text }}</i>
               </v-alert>
               <!-- DEPRECATED -->
 
-              <v-card-text class="alert-detail-fields">
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('AlertId') }}
-                      </div>
-                    </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div>
-                        <span class="console-text">{{ item.id }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('LastReceiveAlertId') }}
-                      </div>
-                    </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div>
-                        <span class="console-text">{{ item.lastReceiveId }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('CreateTime') }}
-                      </div>
-                    </div>
-                    <div class="flex xs9 text-xs-left">
-                      <div>
-                        <date-time
-                          v-if="item.createTime"
-                          :value="item.createTime"
-                          format="longDate"
-                        />
-                        ({{ item.createTime | timeago }})
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('ReceiveTime') }}
-                      </div>
-                    </div>
-                    <div class="flex xs9 text-xs-left">
-                      <div>
-                        <date-time
-                          v-if="item.receiveTime"
-                          :value="item.receiveTime"
-                          format="longDate"
-                        />
-                        ({{ item.receiveTime | timeago }})
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('LastReceiveTime') }}
-                      </div>
-                    </div>
-                    <div class="flex xs9 text-xs-left">
-                      <div>
-                        <date-time
-                          v-if="item.lastReceiveTime"
-                          :value="item.lastReceiveTime"
-                          format="longDate"
-                        />
-                        ({{ item.lastReceiveTime | timeago }})
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div
+              <v-card-text>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('AlertId') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <span class="console-text">{{ item.id }}</span>
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('LastReceiveAlertId') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <span class="console-text">{{ item.lastReceiveId }}</span>
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('CreateTime') }}
+                  </v-col>
+                  <v-col
+                    cols="9"
+                    class="text-left"
+                  >
+                    <date-time
+                      v-if="item.createTime"
+                      :value="item.createTime"
+                      format="longDate"
+                    />
+                    ({{ $filters.timeago(item.createTime) }})
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('ReceiveTime') }}
+                  </v-col>
+                  <v-col
+                    cols="9"
+                    class="text-left"
+                  >
+                    <date-time
+                      v-if="item.receiveTime"
+                      :value="item.receiveTime"
+                      format="longDate"
+                    />
+                    ({{ $filters.timeago(item.receiveTime) }})
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('LastReceiveTime') }}
+                  </v-col>
+                  <v-col
+                    cols="9"
+                    class="text-left"
+                  >
+                    <date-time
+                      v-if="item.lastReceiveTime"
+                      :value="item.lastReceiveTime"
+                      format="longDate"
+                    />
+                    ({{ $filters.timeago(item.lastReceiveTime) }})
+                  </v-col>
+                </v-row>
+                <v-row
                   v-if="$config.customer_views"
-                  class="flex xs12 ma-1"
+                  no-gutters
+                  class="ma-1"
                 >
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('Customer') }}
-                      </div>
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('Customer') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <div
+                      class="clickable"
+                      @click="queryBy('customer', item.customer)"
+                    >
+                      {{ item.customer }}
                     </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div
-                        class="clickable"
-                        @click="queryBy('customer', item.customer)"
-                      >
-                        {{ item.customer }}
-                      </div>
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('Service') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <span
+                      v-for="service in item.service"
+                      :key="service"
+                      @click="queryBy('service', service)"
+                    >
+                      <span class="clickable">{{ service }}</span>&nbsp;
+                    </span>
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('Environment') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <div
+                      class="clickable"
+                      @click="queryBy('environment', item.environment)"
+                    >
+                      {{ item.environment }}
                     </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('Service') }}
-                      </div>
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('Resource') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <div
+                      class="clickable"
+                      @click="queryBy('resource', item.resource)"
+                    >
+                      {{ item.resource }}
                     </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div>
-                        <span
-                          v-for="service in item.service"
-                          :key="service"
-                          @click="queryBy('service', service)"
-                        >
-                          <span class="clickable">{{ service }}</span>&nbsp;
-                        </span>
-                      </div>
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('Event') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <div
+                      class="clickable"
+                      @click="queryBy('event', item.event)"
+                    >
+                      {{ item.event }}
                     </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('Environment') }}
-                      </div>
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('Correlate') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <span
+                      v-for="event in item.correlate"
+                      :key="event"
+                      @click="queryBy('event', event)"
+                    >
+                      <span class="clickable">{{ event }}</span>&nbsp;
+                    </span>
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('Group') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <div
+                      class="clickable"
+                      @click="queryBy('group', item.group)"
+                    >
+                      {{ item.group }}
                     </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div
-                        class="clickable"
-                        @click="queryBy('environment', item.environment)"
-                      >
-                        {{ item.environment }}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('Resource') }}
-                      </div>
-                    </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div
-                        class="clickable"
-                        @click="queryBy('resource', item.resource)"
-                      >
-                        {{ item.resource }}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('Event') }}
-                      </div>
-                    </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div
-                        class="clickable"
-                        @click="queryBy('event', item.event)"
-                      >
-                        {{ item.event }}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('Correlate') }}
-                      </div>
-                    </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div>
-                        <span
-                          v-for="event in item.correlate"
-                          :key="event"
-                          @click="queryBy('event', event)"
-                        >
-                          <span class="clickable">{{ event }}</span>&nbsp;
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('Group') }}
-                      </div>
-                    </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div
-                        class="clickable"
-                        @click="queryBy('group', item.group)"
-                      >
-                        {{ item.group }}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('Severity') }}
-                      </div>
-                    </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div>
-                        <span :class="['label', 'label-' + item.previousSeverity]">
-                          {{ item.previousSeverity | capitalize }}
-                        </span>&nbsp;&rarr;&nbsp;
-                        <span :class="['label', 'label-' + item.severity]">
-                          {{ item.severity | capitalize }}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('Status') }}
-                      </div>
-                    </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div>
-                        <span class="label">
-                          {{ item.status | capitalize }}
-                        </span>
-                        <span
-                          v-if="statusNote && statusNote.user"
-                        >&nbsp;{{ $t('by') }} <b>{{ statusNote.user }}</b> ({{ statusNote.updateTime | timeago }})
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('Severity') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <span :class="['label', 'label-' + item.previousSeverity]">
+                      {{ $filters.capitalize(item.previousSeverity) }}
+                    </span>&nbsp;&rarr;&nbsp;
+                    <span :class="['label', 'label-' + item.severity]">
+                      {{ $filters.capitalize(item.severity) }}
+                    </span>
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('Status') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <span class="label">
+                      {{ $filters.capitalize(item.status) }}
+                    </span>
+                    <span
+                      v-if="statusNote && statusNote.user"
+                    >&nbsp;{{ $t('by') }} <b>{{ statusNote.user }}</b> ({{ $filters.timeago(statusNote.updateTime) }})
+                    </span>
+                  </v-col>
+                </v-row>
+                <v-row
                   v-if="statusNote && statusNote.user && statusNote.text"
-                  class="flex xs12 ma-1"
+                  no-gutters
+                  class="ma-1"
                 >
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text" />
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  />
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <v-icon size="small">
+                      error_outline
+                    </v-icon>
+                    <i>&nbsp;{{ statusNote.text }}</i>
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('Value') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    {{ item.value }}
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('Text') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <span v-html="item.text" />
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('TrendIndication') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <span class="label">
+                      {{ $filters.splitCaps(item.trendIndication) }}
+                    </span>
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('Timeout') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    {{ item.timeout }}
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('Type') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <span class="label">
+                      {{ $filters.splitCaps(item.type) }}
+                    </span>
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('DuplicateCount') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    {{ item.duplicateCount }}
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('Repeat') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <span class="label">
+                      {{ $filters.capitalize(item.repeat) }}
+                    </span>
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('Origin') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <div
+                      class="clickable"
+                      @click="queryBy('origin', item.origin)"
+                    >
+                      {{ item.origin }}
                     </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div>
-                        <v-icon small>
-                          error_outline
-                        </v-icon>
-                        <i>&nbsp;{{ statusNote.text }}</i>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('Value') }}
-                      </div>
-                    </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div>
-                        {{ item.value }}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('Text') }}
-                      </div>
-                    </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div>
-                        <span v-html="item.text" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('TrendIndication') }}
-                      </div>
-                    </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div>
-                        <span class="label">
-                          {{ item.trendIndication | splitCaps }}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('Timeout') }}
-                      </div>
-                    </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div>
-                        {{ item.timeout }}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('Type') }}
-                      </div>
-                    </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div>
-                        <span class="label">
-                          {{ item.type | splitCaps }}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('DuplicateCount') }}
-                      </div>
-                    </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div>
-                        {{ item.duplicateCount }}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('Repeat') }}
-                      </div>
-                    </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div>
-                        <span class="label">
-                          {{ item.repeat | capitalize }}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('Origin') }}
-                      </div>
-                    </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div
-                        class="clickable"
-                        @click="queryBy('origin', item.origin)"
+                  </v-col>
+                </v-row>
+                <v-row
+                  no-gutters
+                  class="ma-1"
+                >
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $t('Tags') }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <v-chip
+                      v-for="tag in item.tags"
+                      :key="tag"
+                      :label="true"
+                      size="small"
+                      @click="queryBy('tags', tag)"
+                    >
+                      <v-icon
+                        start
+                        size="20"
                       >
-                        {{ item.origin }}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex xs12 ma-1">
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ $t('Tags') }}
-                      </div>
-                    </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div>
-                        <v-chip
-                          v-for="tag in item.tags"
-                          :key="tag"
-                          label
-                          small
-                          @click="queryBy('tags', tag)"
-                        >
-                          <v-icon left>
-                            label
-                          </v-icon>{{ tag }}
-                        </v-chip>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div
+                        label
+                      </v-icon>{{ tag }}
+                    </v-chip>
+                  </v-col>
+                </v-row>
+                <v-row
                   v-for="(value, attr) in item.attributes"
                   :key="attr"
-                  class="flex xs12 ma-1"
+                  no-gutters
+                  class="ma-1"
                 >
-                  <div class="d-flex align-top">
-                    <div class="flex xs3 text-xs-left">
-                      <div class="grey--text">
-                        {{ attr | splitCaps }}
-                      </div>
-                    </div>
-                    <div class="flex xs6 text-xs-left">
-                      <div
-                        v-if="typeof value === 'object'"
+                  <v-col
+                    cols="3"
+                    class="text-left text-grey"
+                  >
+                    {{ $filters.splitCaps(attr) }}
+                  </v-col>
+                  <v-col
+                    cols="6"
+                    class="text-left"
+                  >
+                    <div
+                      v-if="typeof value === 'object'"
+                    >
+                      <span
+                        v-for="v in value"
+                        :key="v"
+                        @click="queryBy(`_.${attr}`, v)"
                       >
-                        <span
-                          v-for="v in value"
-                          :key="v"
-                          @click="queryBy(`_.${attr}`, v)"
-                        >
-                          <span class="clickable">{{ v }}</span>&nbsp;
-                        </span>
-                      </div>
-                      <div
-                        v-else-if="typeof value === 'string' && (value.includes('http://') || value.includes('https://'))"
-                        class="link-text"
-                        v-html="value"
-                      />
-                      <div
-                        v-else
-                        class="clickable"
-                        @click="queryBy(`_.${attr}`, value)"
-                      >
-                        {{ value }}
-                      </div>
+                        <span class="clickable">{{ v }}</span>&nbsp;
+                      </span>
                     </div>
-                  </div>
-                </div>
+                    <div
+                      v-else-if="typeof value === 'string' && (value.includes('http://') || value.includes('https://'))"
+                      class="link-text"
+                      v-html="value"
+                    />
+                    <div
+                      v-else
+                      class="clickable"
+                      @click="queryBy(`_.${attr}`, value)"
+                    >
+                      {{ value }}
+                    </div>
+                  </v-col>
+                </v-row>
               </v-card-text>
             </v-card>
-          </v-tab-item>
+          </v-tabs-window-item>
 
-          <v-tab ripple>
-            <v-icon>history</v-icon>&nbsp;{{ $t('History') }}
-          </v-tab>
-          <v-tab-item
+          <v-tabs-window-item
+            value="history"
             :transition="false"
             :reverse-transition="false"
           >
             <div class="tab-item-wrapper">
               <v-data-table
+                v-model:items-per-page="itemsPerPage"
+                v-model:sort-by="sortBy"
                 :headers="headersByScreenSize"
                 :items="history"
-                item-key="index"
-                :pagination.sync="pagination"
-                sort-icon="arrow_drop_down"
+                :items-per-page-options="rowsPerPageItems"
+                item-value="index"
               >
-                <template
-                  #items="props"
-                >
-                  <td class="hidden-sm-and-down">
-                    <span class="console-text">{{ props.item.id | shortId }}</span>
-                  </td>
-                  <td
-                    class="hidden-sm-and-down text-no-wrap"
-                  >
-                    <date-time
-                      :value="props.item.updateTime"
-                      format="mediumDate"
-                    />
-                  </td>
-                  <td
-                    class="hidden-md-and-up text-no-wrap"
-                  >
-                    <date-time
-                      :value="props.item.updateTime"
-                      format="shortTime"
-                    />
-                  </td>
-                  <td class="hidden-sm-and-down">
-                    <span :class="['label', 'label-' + props.item.severity]">
-                      {{ props.item.severity | capitalize }}
-                    </span>
-                  </td>
-                  <td class="hidden-sm-and-down">
-                    <span class="label">
-                      {{ props.item.status | capitalize }}
-                    </span>
-                  </td>
-                  <td class="hidden-sm-and-down">
-                    {{ props.item.timeout | hhmmss }}
-                  </td>
-                  <td>
-                    <span class="label">
-                      {{ props.item.type || 'unknown' | splitCaps }}
-                    </span>
-                  </td>
-                  <td class="hidden-sm-and-down">
-                    {{ props.item.event }}
-                  </td>
-                  <td class="hidden-sm-and-down">
-                    {{ props.item.value }}
-                  </td>
-                  <td>
-                    {{ props.item.user }}
-                  </td>
-                  <td>
-                    {{ props.item.text }}
-                  </td>
+                <template #item="{ item: entry }">
+                  <tr>
+                    <td class="hidden-sm-and-down">
+                      <span class="console-text">{{ $filters.shortId(entry.id) }}</span>
+                    </td>
+                    <td
+                      class="hidden-sm-and-down text-no-wrap"
+                    >
+                      <date-time
+                        :value="entry.updateTime"
+                        format="mediumDate"
+                      />
+                    </td>
+                    <td
+                      class="hidden-md-and-up text-no-wrap"
+                    >
+                      <date-time
+                        :value="entry.updateTime"
+                        format="shortTime"
+                      />
+                    </td>
+                    <td class="hidden-sm-and-down">
+                      <span :class="['label', 'label-' + entry.severity]">
+                        {{ $filters.capitalize(entry.severity) }}
+                      </span>
+                    </td>
+                    <td class="hidden-sm-and-down">
+                      <span class="label">
+                        {{ $filters.capitalize(entry.status) }}
+                      </span>
+                    </td>
+                    <td class="hidden-sm-and-down">
+                      {{ $filters.hhmmss(entry.timeout) }}
+                    </td>
+                    <td>
+                      <span class="label">
+                        {{ $filters.splitCaps(entry.type || 'unknown') }}
+                      </span>
+                    </td>
+                    <td class="hidden-sm-and-down">
+                      {{ entry.event }}
+                    </td>
+                    <td class="hidden-sm-and-down">
+                      {{ entry.value }}
+                    </td>
+                    <td>
+                      {{ entry.user }}
+                    </td>
+                    <td>
+                      {{ entry.text }}
+                    </td>
+                  </tr>
                 </template>
               </v-data-table>
             </div>
-          </v-tab-item>
+          </v-tabs-window-item>
 
-          <v-tab ripple>
-            <v-icon>assessment</v-icon>&nbsp;{{ $t('Data') }}
-          </v-tab>
-          <v-tab-item
+          <v-tabs-window-item
+            value="data"
             :transition="false"
             :reverse-transition="false"
           >
             <v-card
-              :color="isDark ? 'grey darken-1' : 'grey lighten-3'"
+              :color="isDark ? 'grey-darken-1' : 'grey-lighten-3'"
               class="mx-1"
               style="overflow-x: auto;"
               flat
@@ -832,8 +942,8 @@
                 <span class="console-text">{{ item.rawData || 'no raw data' }}</span>
               </v-card-text>
             </v-card>
-          </v-tab-item>
-        </v-tabs>
+          </v-tabs-window-item>
+        </v-tabs-window>
       </v-card>
 
       <alert-actions
@@ -854,9 +964,10 @@
 </template>
 
 <script>
+import { mergeProps } from 'vue'
 import debounce from 'lodash/debounce'
-import DateTime from './lib/DateTime'
-import AlertActions from '@/components/AlertActions'
+import DateTime from './lib/DateTime.vue'
+import AlertActions from '@/components/AlertActions.vue'
 import i18n from '@/plugins/i18n'
 import nunjucks from 'nunjucks'
 
@@ -871,27 +982,26 @@ export default {
       required: true
     }
   },
+  emits: ['close'],
   data: () => ({
     dialog: true,
     sheet: false,
-    active: null,
-    pagination: {
-      rowsPerPage: 10,
-      sortBy: 'updateTime',
-      descending: true
-    },
+    active: 'details',
+    itemsPerPage: 10,
+    sortBy: [{ key: 'updateTime', order: 'desc' }],
+    rowsPerPageItems: [5, 10, 25, 100, { value: -1, title: 'All' }],
     headers: [
-      { text: i18n.t('AlertOrNoteId'), value: 'id', hide: 'smAndDown' },
-      { text: i18n.t('UpdateTime'), value: 'updateTime', hide: 'smAndDown' },
-      { text: i18n.t('Updated'), value: 'updateTime', hide: 'mdAndUp' },
-      { text: i18n.t('Severity'), value: 'severity', hide: 'smAndDown' },
-      { text: i18n.t('Status'), value: 'status', hide: 'smAndDown' },
-      { text: i18n.t('Timeout'), value: 'timeout', hide: 'smAndDown' },
-      { text: i18n.t('Type'), value: 'type' },
-      { text: i18n.t('Event'), value: 'event', hide: 'smAndDown' },
-      { text: i18n.t('Value'), value: 'value', hide: 'smAndDown' },
-      { text: i18n.t('User'), value: 'user' },
-      { text: i18n.t('Text'), value: 'text' }
+      { title: i18n.t('AlertOrNoteId'), key: 'id', hide: 'smAndDown' },
+      { title: i18n.t('UpdateTime'), key: 'updateTime', hide: 'smAndDown' },
+      { title: i18n.t('Updated'), key: 'updateTime', hide: 'mdAndUp' },
+      { title: i18n.t('Severity'), key: 'severity', hide: 'smAndDown' },
+      { title: i18n.t('Status'), key: 'status', hide: 'smAndDown' },
+      { title: i18n.t('Timeout'), key: 'timeout', hide: 'smAndDown' },
+      { title: i18n.t('Type'), key: 'type' },
+      { title: i18n.t('Event'), key: 'event', hide: 'smAndDown' },
+      { title: i18n.t('Value'), key: 'value', hide: 'smAndDown' },
+      { title: i18n.t('User'), key: 'user' },
+      { title: i18n.t('Text'), key: 'text' }
     ],
     copyIconText: i18n.t('Copy')
   }),
@@ -955,6 +1065,7 @@ export default {
     this.getNotes(this.id)
   },
   methods: {
+    mergeProps,
     getAlert() {
       this.$store.dispatch('alerts/getAlert', this.id)
     },
@@ -1016,7 +1127,8 @@ export default {
           .then(() => this.$router.push({ name: 'alerts' }))
     }, 200, {leading: true, trailing: false}),
     queryBy(attribute, value) {
-      this.$router.push({ path: `/alerts?q=${attribute}:"${value}"` })  // double-quotes (") around value mean exact match
+      // Vue Router 4 ignores a query string inside `path`, so pass it as `query`
+      this.$router.push({ path: '/alerts', query: { q: `${attribute}:"${value}"` } })  // double-quotes (") around value mean exact match
     },
     close() {
       this.$emit('close')
@@ -1088,59 +1200,11 @@ export default {
   background-color: #333333;
 }
 
-.v-alert__dismissible {
-  margin-top: 8px;
-}
-
 .console-text {
   font-size: 14px;
   font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
   white-space: pre;
   line-height: 1;
-}
-
-.alert-detail-fields {
-  max-width: 1280px;
-  padding: 24px;
-}
-
-.alert-detail-fields > .flex {
-  margin: 0 !important;
-  padding: 8px 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-.alert-detail-fields > .flex > .d-flex {
-  display: grid !important;
-  grid-template-columns: 220px minmax(0, 1fr);
-  align-items: start;
-  column-gap: 24px;
-}
-
-.alert-detail-fields > .flex > .d-flex > .flex {
-  min-width: 0;
-  max-width: none;
-}
-
-.alert-detail-fields .grey--text {
-  color: #757575 !important;
-  font-weight: 500;
-}
-
-.alert-detail-fields .console-text {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 700px) {
-  .alert-detail-fields {
-    padding: 16px;
-  }
-
-  .alert-detail-fields > .flex > .d-flex {
-    grid-template-columns: 1fr;
-    row-gap: 4px;
-  }
 }
 
 div.clickable, span.clickable {
@@ -1150,15 +1214,62 @@ div.clickable, span.clickable {
   text-decoration: underline;
 }
 
-.theme--dark div.clickable, .theme--dark span.clickable, .theme--dark div.link-text a {
+.v-theme--dark div.clickable, .v-theme--dark span.clickable, .v-theme--dark div.link-text a {
   color: orange;
+}
+
+div.link-text a {
+  color: #3f51b5;
 }
 
 div.clickable:hover, span.clickable:hover, div.link-text a:hover {
   text-decoration: none;
 }
 
-#alerta .v-chip__content {
-  cursor: pointer;
+/* tooltip wrappers of the toolbar buttons that can be disabled */
+.alert-detail .v-toolbar__content > span {
+  display: inline-flex;
+}
+
+/* Vuetify 1.5 look of the tabs and of the icons on light backgrounds */
+.alert-detail .v-tab:not(.v-tab--selected) {
+  opacity: 0.7;
+}
+
+.alert-detail .v-tab .v-icon.v-theme--light,
+.alert-detail .v-card-text .v-icon.v-theme--light {
+  color: rgba(0, 0, 0, 0.54);
+}
+
+/* note banners: Vuetify 1.5 alert border, icon colours and centred icons */
+.alert-detail .v-alert {
+  grid-template-areas: "prepend content append close";
+  border-top: 4px solid rgba(0, 0, 0, 0.12);
+  border-radius: 2px 2px 0 0;
+}
+
+.alert-detail .v-alert > .v-alert__content {
+  padding-block: 0;
+}
+
+.alert-detail .v-alert__prepend,
+.alert-detail .v-alert__close {
+  align-self: center;
+}
+
+.alert-detail .v-alert__prepend .v-icon {
+  width: 24px;
+  height: 24px;
+  color: rgba(0, 0, 0, 0.3);
+}
+
+.alert-detail .v-alert__close .v-btn {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
+.alert-detail .v-alert__close .v-icon.v-theme--light {
+  color: rgba(0, 0, 0, 0.54);
 }
 </style>

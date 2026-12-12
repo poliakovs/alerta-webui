@@ -1,24 +1,24 @@
 <template>
   <v-navigation-drawer
     :model-value="modelValue"
-    clipped
-    disable-resize-watcher
     absolute
-    hide-overlay
-    :width="$vuetify.display.xs ? '100%' : '360'"
+    temporary
+    :scrim="false"
+    disable-resize-watcher
+    :width="$vuetify.display.xs ? $vuetify.display.width : 360"
     location="right"
+    @update:model-value="$emit('update:modelValue', $event)"
   >
-    <v-card tile>
+    <v-card rounded="0">
       <v-toolbar
         :color="isDark ? '#616161' : '#eeeeee'"
-        card
-        dense
+        flat
+        density="compact"
       >
         <v-toolbar-title>
           {{ $t('Filters') }}
         </v-toolbar-title>
         <v-spacer />
-        <v-toolbar-items />
         <v-btn
           icon
           :aria-label="$t('Close')"
@@ -30,245 +30,233 @@
 
       <v-container
         fluid
-        grid-list-xl
+        class="pa-6"
       >
-        <v-layout
-          align-center
-          wrap
-        >
-          <v-flex
-            xs12
+        <v-row align="center">
+          <v-col
+            cols="12"
             class="pb-0"
           >
             <v-text-field
               v-model="filterText"
               :label="$t('Search')"
               prepend-inner-icon="search"
-              outline
-              dense
+              variant="outlined"
               clearable
               :hint="$t('FilterDescription')"
               persistent-hint
             />
-          </v-flex>
+          </v-col>
 
-          <v-flex
-            xs12
+          <v-col
+            cols="12"
             class="pb-0"
           >
             <v-select
               v-model="filterStatus"
               :items="statusList"
-              small-chips
+              chips
               :placeholder="$t('AllStatuses')"
+              persistent-placeholder
               :label="$t('Status')"
               multiple
-              outline
-              dense
+              variant="outlined"
               :hint="$t('StatusDescription')"
               persistent-hint
             />
-          </v-flex>
+          </v-col>
 
-          <v-flex
+          <v-col
             v-if="$config.customer_views"
-            xs12
+            cols="12"
             class="pb-0"
           >
             <v-select
               v-model="filterCustomer"
               :items="currentCustomers"
-              :menu-props="{ maxHeight: '400' }"
+              :menu-props="{ maxHeight: 400 }"
               :placeholder="$t('AllCustomers')"
+              persistent-placeholder
               :label="$t('Customer')"
               multiple
-              outline
-              dense
+              variant="outlined"
               :hint="$t('CustomerDescription')"
               persistent-hint
             />
-          </v-flex>
+          </v-col>
 
-          <v-flex
-            xs12
+          <v-col
+            cols="12"
             class="pb-0"
           >
             <v-autocomplete
               v-model="filterService"
               :items="currentServices"
-              :menu-props="{ maxHeight: '400' }"
+              :menu-props="{ maxHeight: 400 }"
               :placeholder="$t('AllServices')"
+              persistent-placeholder
               :label="$t('Service')"
               multiple
-              outline
-              dense
+              variant="outlined"
               :hint="$t('ServiceDescription')"
               persistent-hint
             />
-          </v-flex>
+          </v-col>
 
-          <v-flex
-            xs12
+          <v-col
+            cols="12"
             class="pb-0"
           >
             <v-select
               v-model="filterGroup"
               :items="currentGroups"
-              :menu-props="{ maxHeight: '400' }"
+              :menu-props="{ maxHeight: 400 }"
               :placeholder="$t('AllGroups')"
+              persistent-placeholder
               :label="$t('Group')"
               multiple
-              outline
-              dense
+              variant="outlined"
               :hint="$t('GroupDescription')"
               persistent-hint
             />
-          </v-flex>
+          </v-col>
 
-          <v-flex
-            xs12
+          <v-col
+            cols="12"
             class="pb-0"
           >
-            <span class="body-2">{{ $t('DateTime') }}</span>
+            <span class="text-body-2 font-weight-medium">{{ $t('DateTime') }}</span>
             <v-select
-              v-model="filterDateRange"
+              v-model="filterDateRangeItem"
               :items="dateRanges"
               name="dateRange"
               :label="$t('DateTime')"
-              solo
+              variant="solo"
               flat
               prepend-inner-icon="schedule"
-              item-value="range"
+              item-title="text"
+              return-object
               hide-details
             />
-          </v-flex>
+          </v-col>
 
-          <v-flex
+          <v-col
             v-show="showDateRange"
-            xs8
+            cols="8"
             class="pb-0 pr-0"
           >
             <v-text-field
               v-model="period.startDate"
               :label="$t('StartDate')"
               prepend-inner-icon="event"
-              outline
+              variant="outlined"
               hide-details
               @click:prepend-inner="menu1 = !menu1"
             />
-          </v-flex>
+          </v-col>
 
-          <v-flex
+          <v-col
             v-show="showDateRange"
-            xs4
+            cols="4"
             class="pb-0 pl-1"
           >
             <v-text-field
               v-model="period.startTime"
               :label="$t('Time')"
-              outline
+              variant="outlined"
               hide-details
             />
-          </v-flex>
+          </v-col>
 
-          <v-flex
+          <v-col
             class="pa-0"
           >
             <v-menu
-              ref="menu1"
               v-model="menu1"
+              activator="parent"
+              :open-on-click="false"
               :close-on-content-click="false"
-              :nudge-right="40"
-              lazy
+              location="bottom start"
+              :offset="[0, 40]"
               transition="scale-transition"
-              offset-y
-              full-width
-              max-width="290px"
               min-width="290px"
             >
-              <div slot="activator" />
               <v-date-picker
-                v-model="period.startDate"
-                no-title
-                @input="menu1 = false"
+                v-model="startDate"
+                hide-header
+                color="accent"
               />
             </v-menu>
-          </v-flex>
-          <v-flex
+          </v-col>
+          <v-col
             v-show="showDateRange"
-            xs8
+            cols="8"
             class="pb-0 pr-0"
           >
             <v-text-field
               v-model="period.endDate"
               :label="$t('EndDate')"
               prepend-inner-icon="event"
-              outline
+              variant="outlined"
               hide-details
               @click:prepend-inner="menu2 = !menu2"
             />
-          </v-flex>
+          </v-col>
 
-          <v-flex
+          <v-col
             v-show="showDateRange"
-            xs4
+            cols="4"
             class="pb-0 pl-1"
           >
             <v-text-field
               v-model="period.endTime"
               :label="$t('Time')"
-              outline
+              variant="outlined"
               hide-details
             />
-          </v-flex>
-          <v-flex
+          </v-col>
+          <v-col
             class="pa-0"
           >
             <v-menu
-              ref="menu2"
               v-model="menu2"
+              activator="parent"
+              :open-on-click="false"
               :close-on-content-click="false"
-              :nudge-right="40"
-              lazy
+              location="bottom start"
+              :offset="[0, 40]"
               transition="scale-transition"
-              offset-y
-              full-width
-              max-width="290px"
               min-width="290px"
             >
-              <div slot="activator" />
               <v-date-picker
-                v-model="period.endDate"
-                no-title
-                @input="menu2 = false"
+                v-model="endDate"
+                hide-header
+                color="accent"
               />
             </v-menu>
-          </v-flex>
-        </v-layout>
+          </v-col>
+        </v-row>
       </v-container>
     </v-card>
     <v-card flat>
-      <v-flex
-        xs12
-      >
-        <v-card-actions>
-          <v-btn
-            v-show="showDateRange"
-            color="primary"
-            @click="setDateRange"
-          >
-            {{ $t('Apply') }}
-          </v-btn>
-          <v-spacer />
-          <v-btn
-            color="blue darken-1"
-            flat
-            @click="reset"
-          >
-            {{ $t('Reset') }}
-          </v-btn>
-        </v-card-actions>
-      </v-flex>
+      <v-card-actions>
+        <v-btn
+          v-show="showDateRange"
+          color="primary"
+          variant="elevated"
+          @click="setDateRange"
+        >
+          {{ $t('Apply') }}
+        </v-btn>
+        <v-spacer />
+        <v-btn
+          color="blue-darken-1"
+          variant="text"
+          @click="reset"
+        >
+          {{ $t('Reset') }}
+        </v-btn>
+      </v-card-actions>
     </v-card>
   </v-navigation-drawer>
 </template>
@@ -284,6 +272,7 @@ export default {
       default: false
     }
   },
+  emits: ['update:modelValue'],
   data: () => ({
     active: null,
     pagination: {
@@ -307,7 +296,7 @@ export default {
         { text: i18n.t('Hour'), range: [-3600, null] },
         { text: i18n.t('SixHours'), range: [-3600 * 6, null] },
         { text: i18n.t('TwelveHours'), range: [-3600 * 12, null] },
-        { divider: true },
+        { type: 'divider' },
         { text: i18n.t('SelectRange'), range: [0, 0] },
       ]
     },
@@ -399,7 +388,8 @@ export default {
     },
     filterDateRange: {
       get() {
-        return this.$store.state.alerts.filter.dateRange[0] > 0
+        // "Select Range" stays selected while the custom range is being edited
+        return this.showDateRange || this.$store.state.alerts.filter.dateRange[0] > 0
           ? [0, 0]
           : this.$store.state.alerts.filter.dateRange
       },
@@ -420,6 +410,36 @@ export default {
             dateRange: value
           })
         }
+      }
+    },
+    // the ranges are arrays, which v-select would take as a list of values,
+    // so select the whole item and map it to its range
+    filterDateRangeItem: {
+      get() {
+        const range = JSON.stringify(this.filterDateRange)
+        return this.dateRanges.find(r => r.range && JSON.stringify(r.range) === range) || null
+      },
+      set(item) {
+        if (item) this.filterDateRange = item.range
+      }
+    },
+    // v-date-picker works with Date objects, the period keeps 'YYYY-MM-DD' strings
+    startDate: {
+      get() {
+        return this.toDate(this.period.startDate)
+      },
+      set(value) {
+        this.period.startDate = this.fromDate(value)
+        this.menu1 = false
+      }
+    },
+    endDate: {
+      get() {
+        return this.toDate(this.period.endDate)
+      },
+      set(value) {
+        this.period.endDate = this.fromDate(value)
+        this.menu2 = false
       }
     },
     username() {
@@ -463,6 +483,13 @@ export default {
     },
     toEpoch(date, time) {
       return new Date(date + ' ' + time).getTime() / 1000
+    },
+    toDate(date) {
+      const m = moment(date, 'YYYY-MM-DD', true)
+      return m.isValid() ? m.toDate() : null
+    },
+    fromDate(value) {
+      return value ? moment(value).format('YYYY-MM-DD') : null
     },
     setDateRange() {
       this.$store.dispatch('alerts/setFilter', {

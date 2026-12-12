@@ -5,13 +5,13 @@
 </template>
 
 <script lang="ts">
-import { Options, Vue } from 'vue-property-decorator'
+import { defineComponent } from 'vue'
 import PermList from '@/components/PermList.vue'
 
-@Options({
+export default defineComponent({
+  name: 'Perms',
   components: {
     PermList
   }
 })
-export default class Perms extends Vue {}
 </script>

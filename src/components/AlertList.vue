@@ -1,67 +1,76 @@
 <template>
   <div>
-    <v-data-table
+    <v-data-table-server
       v-model="selected"
+      v-model:page="page"
+      v-model:items-per-page="itemsPerPage"
+      v-model:sort-by="sortBy"
       :headers="customHeaders"
       :items="alerts"
-      item-key="id"
-      :pagination.sync="pagination"
-      :total-items="pagination.totalItems"
-      :rows-per-page-items="pagination.rowsPerPageItems"
+      :items-length="totalItems"
+      :items-per-page-options="rowsPerPageItems"
+      item-value="id"
+      return-object
+      show-select
       :loading="isSearching"
       class="alert-table"
       :class="[ displayDensity ]"
       :style="columnWidths"
-      sort-icon="arrow_drop_down"
-      select-all
     >
-      <template
-        #items="props"
-      >
+      <template #[`header.data-table-select`]="{ allSelected, someSelected, selectAll }">
+        <v-checkbox-btn
+          :model-value="allSelected"
+          :indeterminate="someSelected && !allSelected"
+          density="compact"
+          class="select-box"
+          :aria-label="$t('SelectAll')"
+          @update:model-value="selectAll"
+        />
+      </template>
+      <template #item="{ item, internalItem, isSelected, toggleSelect }">
         <tr
-          :style="{ 'background-color': severityColor(props.item.severity) }"
+          :style="{ 'background-color': severityColor(item.severity) }"
           class="hover-lighten"
           tabindex="0"
-          @click="selectItem(props.item)"
-          @keydown.enter="selectItem(props.item)"
-          @keydown.space.prevent="selectItem(props.item)"
+          @click="selectItem(item)"
+          @keydown.enter="selectItem(item)"
+          @keydown.space.prevent="selectItem(item)"
         >
           <td
             class="text-no-wrap"
             :style="fontStyle"
           >
-            <v-checkbox
+            <v-checkbox-btn
               v-if="selectableRows"
-              v-model="props.selected"
-              primary
-              hide-details
+              :model-value="isSelected(internalItem)"
               color="gray"
+              density="compact"
               class="select-box"
               :ripple="false"
-              :size="fontSize"
+              @update:model-value="toggleSelect(internalItem)"
               @click.stop
             />
             <v-icon
-              v-else-if="props.item.trendIndication == 'moreSevere'"
-              :class="['trend-arrow', textColor(props.item.severity)]"
+              v-else-if="item.trendIndication == 'moreSevere'"
+              :class="['trend-arrow', textColor(item.severity)]"
               :size="fontSize"
-              @click.stop="multiselect = true; props.selected = true"
+              @click.stop="toggleSelect(internalItem)"
             >
               arrow_upward
             </v-icon>
             <v-icon
-              v-else-if="props.item.trendIndication == 'lessSevere'"
-              :class="['trend-arrow', textColor(props.item.severity)]"
+              v-else-if="item.trendIndication == 'lessSevere'"
+              :class="['trend-arrow', textColor(item.severity)]"
               :size="fontSize"
-              @click.stop="multiselect = true; props.selected = true"
+              @click.stop="toggleSelect(internalItem)"
             >
               arrow_downward
             </v-icon>
             <v-icon
               v-else
-              :class="['trend-arrow', textColor(props.item.severity)]"
+              :class="['trend-arrow', textColor(item.severity)]"
               :size="fontSize"
-              @click.stop="multiselect = true; props.selected = true"
+              @click.stop="toggleSelect(internalItem)"
             >
               remove
             </v-icon>
@@ -69,52 +78,43 @@
           <td
             v-for="col in $config.columns"
             :key="col"
-            :class="[
-              'text-no-wrap',
-              textColor(props.item.severity),
-              {
-                'value-cell': col == 'value',
-                'text-cell': col == 'text',
-                'resource-cell': col == 'resource',
-                'service-cell': col == 'service'
-              }
-            ]"
+            :class="['text-no-wrap', textColor(item.severity)]"
             :style="fontStyle"
           >
             <span
               v-if="col == 'id'"
             >
-              {{ props.item.id | shortId }}
+              {{ $filters.shortId(item.id) }}
             </span>
             <span
               v-if="col == 'resource'"
             >
-              {{ props.item.resource }}
+              {{ item.resource }}
             </span>
             <span
               v-if="col == 'event'"
             >
-              {{ props.item.event }}
+              {{ item.event }}
             </span>
             <span
               v-if="col == 'environment'"
             >
-              {{ props.item.environment }}
+              {{ item.environment }}
             </span>
             <span
               v-if="col == 'severity'"
             >
               <span
-                :class="['label', 'label-' + props.item.severity.toLowerCase()]"
+                :class="['label', 'label-' + item.severity.toLowerCase()]"
                 :style="fontStyle"
               >
-                {{ props.item.severity | capitalize }}
+                {{ $filters.capitalize(item.severity) }}
               </span>
             </span>
             <span
               v-if="col == 'correlate'"
             >
-              {{ props.item.correlate.join(', ') }}
+              {{ item.correlate.join(', ') }}
             </span>
             <span
               v-if="col == 'status'"
@@ -123,25 +123,24 @@
                 class="label"
                 :style="fontStyle"
               >
-                {{ props.item.status | capitalize }}
+                {{ $filters.capitalize(item.status) }}
 
               </span>
               <span
                 v-if="showNotesIcon"
               >
                 <span
-                  v-if="lastNote(props.item)"
+                  v-if="lastNote(item)"
                   class="pl-2"
                 >
-                  <v-tooltip bottom>
-                    <template #activator="{ on, attrs }">
+                  <v-tooltip location="bottom">
+                    <template #activator="{ props: tooltipProps }">
                       <v-icon
-                        v-bind="attrs"
-                        small
-                        v-on="on"
+                        v-bind="tooltipProps"
+                        size="small"
                       >text_snippet</v-icon>
                     </template>
-                    <span>{{ lastNote(props.item) }}</span>
+                    <span>{{ lastNote(item) }}</span>
                   </v-tooltip>
                 </span>
               </span>
@@ -149,19 +148,19 @@
             <span
               v-if="col == 'service'"
             >
-              {{ props.item.service.join(', ') }}
+              {{ item.service.join(', ') }}
             </span>
             <span
               v-if="col == 'group'"
             >
-              {{ props.item.group }}
+              {{ item.group }}
             </span>
             <span
               v-if="col == 'value'"
             >
               <div class="fixed-table">
                 <div class="text-truncate">
-                  <span v-html="props.item.value" />
+                  <span v-html="item.value" />
                 </div>
               </div>
             </span>
@@ -170,7 +169,7 @@
             >
               <div class="fixed-table">
                 <div class="text-truncate">
-                  <span v-html="props.item.text" />
+                  <span v-html="item.text" />
                 </div>
               </div>
             </span>
@@ -178,7 +177,7 @@
               v-if="col == 'tags'"
             >
               <span
-                v-for="tag in props.item.tags"
+                v-for="tag in item.tags"
                 :key="tag"
               ><span
                 class="label"
@@ -186,14 +185,14 @@
               >{{ tag }}</span>&nbsp;</span>
             </span>
             <span
-              v-if="props.item.attributes.hasOwnProperty(col)"
+              v-if="item.attributes.hasOwnProperty(col)"
             >
-              <span v-html="props.item.attributes[col]" />
+              <span v-html="item.attributes[col]" />
             </span>
             <span
               v-if="col == 'origin'"
             >
-              {{ props.item.origin }}
+              {{ item.origin }}
             </span>
             <span
               v-if="col == 'type'"
@@ -202,38 +201,38 @@
                 class="label"
                 :style="fontStyle"
               >
-                {{ props.item.type | splitCaps }}
+                {{ $filters.splitCaps(item.type) }}
               </span>
             </span>
             <span
               v-if="col == 'createTime'"
             >
               <date-time
-                :value="props.item.createTime"
+                :value="item.createTime"
                 format="mediumDate"
               />
             </span>
             <span
               v-if="col == 'timeout'"
             >
-              {{ props.item.timeout | hhmmss }}
+              {{ $filters.hhmmss(item.timeout) }}
             </span>
             <span
               v-if="col == 'timeoutLeft'"
-              class="text-xs-right"
+              class="text-right"
             >
-              {{ timeoutLeft(props.item) | hhmmss }}
+              {{ $filters.hhmmss(timeoutLeft(item)) }}
             </span>
             <!-- rawData not supported -->
             <span
               v-if="col == 'customer' && $config.customer_views"
             >
-              {{ props.item.customer }}
+              {{ item.customer }}
             </span>
             <span
               v-if="col == 'duplicateCount'"
             >
-              {{ props.item.duplicateCount }}
+              {{ item.duplicateCount }}
             </span>
             <span
               v-if="col == 'repeat'"
@@ -242,17 +241,17 @@
                 class="label"
                 :style="fontStyle"
               >
-                {{ props.item.repeat | capitalize }}
+                {{ $filters.capitalize(item.repeat) }}
               </span>
             </span>
             <span
               v-if="col == 'previousSeverity'"
             >
               <span
-                :class="['label', 'label-' + props.item.previousSeverity.toLowerCase()]"
+                :class="['label', 'label-' + item.previousSeverity.toLowerCase()]"
                 :style="fontStyle"
               >
-                {{ props.item.previousSeverity | capitalize }}
+                {{ $filters.capitalize(item.previousSeverity) }}
               </span>
             </span>
             <!-- trendIndication not supported -->
@@ -260,26 +259,26 @@
               v-if="col == 'receiveTime'"
             >
               <date-time
-                :value="props.item.receiveTime"
+                :value="item.receiveTime"
                 format="mediumDate"
               />
             </span>
             <span
               v-if="col == 'duration'"
-              class="text-xs-right"
+              class="text-right"
             >
-              {{ duration(props.item) | hhmmss }}
+              {{ $filters.hhmmss(duration(item)) }}
             </span>
             <span
               v-if="col == 'lastReceiveId'"
             >
-              {{ props.item.lastReceiveId | shortId }}
+              {{ $filters.shortId(item.lastReceiveId) }}
             </span>
             <span
               v-if="col == 'lastReceiveTime'"
             >
               <date-time
-                :value="props.item.lastReceiveTime"
+                :value="item.lastReceiveTime"
                 format="mediumDate"
               />
             </span>
@@ -287,25 +286,25 @@
             <span
               v-if="col == 'note'"
             >
-              {{ lastNote(props.item) }}
+              {{ lastNote(item) }}
             </span>
           </td>
           <td
-            :class="['text-no-wrap', 'alert-actions-cell', textColor(props.item.severity)]"
+            :class="['text-no-wrap', textColor(item.severity)]"
           >
             <div
               class="action-buttons"
-              :style="{ 'background-color': severityColor(props.item.severity) }"
+              :style="{ 'background-color': severityColor(item.severity) }"
             >
               ...&nbsp;
               <v-btn
-                v-if="isAcked(props.item.status) || isClosed(props.item.status)"
-                flat
+                v-if="isAcked(item.status) || isClosed(item.status)"
                 icon
-                small
+                variant="text"
+                size="small"
                 class="btn--plain pa-0 ma-0"
                 :aria-label="$t('Open')"
-                @click.stop="takeAction(props.item.id, 'open')"
+                @click.stop="takeAction(item.id, 'open')"
               >
                 <v-icon
                   :size="fontSize"
@@ -315,13 +314,13 @@
               </v-btn>
 
               <v-btn
-                v-if="!isWatched(props.item.tags)"
-                flat
+                v-if="!isWatched(item.tags)"
                 icon
-                small
+                variant="text"
+                size="small"
                 class="btn--plain pa-0 ma-0"
                 :aria-label="$t('Watch')"
-                @click.stop="watchAlert(props.item.id)"
+                @click.stop="watchAlert(item.id)"
               >
                 <v-icon
                   :size="fontSize"
@@ -330,13 +329,13 @@
                 </v-icon>
               </v-btn>
               <v-btn
-                v-if="isWatched(props.item.tags)"
-                flat
+                v-if="isWatched(item.tags)"
                 icon
-                small
+                variant="text"
+                size="small"
                 class="btn--plain pa-0 ma-0"
                 :aria-label="$t('Unwatch')"
-                @click.stop="unwatchAlert(props.item.id)"
+                @click.stop="unwatchAlert(item.id)"
               >
                 <v-icon
                   :size="fontSize"
@@ -346,13 +345,13 @@
               </v-btn>
 
               <v-btn
-                v-if="isOpen(props.item.status)"
-                flat
+                v-if="isOpen(item.status)"
                 icon
-                small
+                variant="text"
+                size="small"
                 class="btn--plain pa-0 ma-0"
                 :aria-label="$t('Ack')"
-                @click.stop="ackAlert(props.item.id)"
+                @click.stop="ackAlert(item.id)"
               >
                 <v-icon
                   :size="fontSize"
@@ -361,13 +360,13 @@
                 </v-icon>
               </v-btn>
               <v-btn
-                v-if="isAcked(props.item.status)"
-                flat
+                v-if="isAcked(item.status)"
                 icon
-                small
+                variant="text"
+                size="small"
                 class="btn--plain pa-0 ma-0"
                 :aria-label="$t('Unack')"
-                @click.stop="takeAction(props.item.id, 'unack')"
+                @click.stop="takeAction(item.id, 'unack')"
               >
                 <v-icon
                   :size="fontSize"
@@ -377,13 +376,13 @@
               </v-btn>
 
               <v-btn
-                v-if="isOpen(props.item.status) || isAcked(props.item.status)"
-                flat
+                v-if="isOpen(item.status) || isAcked(item.status)"
                 icon
-                small
+                variant="text"
+                size="small"
                 class="btn--plain pa-0 ma-0"
                 :aria-label="$t('Shelve')"
-                @click.stop="shelveAlert(props.item.id)"
+                @click.stop="shelveAlert(item.id)"
               >
                 <v-icon
                   :size="fontSize"
@@ -392,13 +391,13 @@
                 </v-icon>
               </v-btn>
               <v-btn
-                v-if="isShelved(props.item.status)"
-                flat
+                v-if="isShelved(item.status)"
                 icon
-                small
+                variant="text"
+                size="small"
                 class="btn--plain pa-0 ma-0"
                 :aria-label="$t('Unshelve')"
-                @click.stop="takeAction(props.item.id, 'unshelve')"
+                @click.stop="takeAction(item.id, 'unshelve')"
               >
                 <v-icon
                   :size="fontSize"
@@ -408,13 +407,13 @@
               </v-btn>
 
               <v-btn
-                v-if="!isClosed(props.item.status)"
-                flat
+                v-if="!isClosed(item.status)"
                 icon
-                small
+                variant="text"
+                size="small"
                 class="btn--plain pa-0 ma-0"
                 :aria-label="$t('Close')"
-                @click.stop="takeAction(props.item.id, 'close')"
+                @click.stop="takeAction(item.id, 'close')"
               >
                 <v-icon
                   :size="fontSize"
@@ -423,12 +422,12 @@
                 </v-icon>
               </v-btn>
               <v-btn
-                flat
                 icon
-                small
+                variant="text"
+                size="small"
                 class="btn--plain pa-0 ma-0"
                 :aria-label="$t('Delete')"
-                @click.stop="deleteAlert(props.item.id)"
+                @click.stop="deleteAlert(item.id)"
               >
                 <v-icon
                   :size="fontSize"
@@ -437,11 +436,11 @@
                 </v-icon>
               </v-btn>
               <!-- <v-btn
-                flat
                 icon
-                small
+                variant="text"
+                size="small"
                 class="btn--plain pa-0 ma-0"
-                @click.stop="clipboardCopy(JSON.stringify(props.item, null, 4))"
+                @click.stop="clipboardCopy(JSON.stringify(item, null, 4))"
               >
                 <v-icon
                   :size="fontSize"
@@ -450,57 +449,55 @@
                 </v-icon>
               </v-btn> -->
 
-              <v-menu
-                bottom
-                left
-              >
-                <v-btn
-                  slot="activator"
-                  flat
-                  icon
-                  small
-                  class="btn--plain pa-0 ma-0"
-                  :aria-label="$t('More')"
-                >
-                  <v-icon small>
-                    more_vert
-                  </v-icon>
-                </v-btn>
+              <v-menu location="bottom end">
+                <template #activator="{ props: menuProps }">
+                  <v-btn
+                    v-bind="menuProps"
+                    icon
+                    variant="text"
+                    size="small"
+                    class="btn--plain pa-0 ma-0"
+                    :aria-label="$t('More')"
+                    @click.stop
+                  >
+                    <v-icon size="small">
+                      more_vert
+                    </v-icon>
+                  </v-btn>
+                </template>
 
-                <v-list
-                  subheader
-                >
-                  <v-subheader>Actions</v-subheader>
+                <v-list>
+                  <v-list-subheader>Actions</v-list-subheader>
                   <v-divider />
-                  <v-list-tile
+                  <v-list-item
                     v-for="(action, i) in actions"
                     :key="i"
-                    @click.stop="takeAction(props.item.id, action)"
+                    @click.stop="takeAction(item.id, action)"
                   >
-                    <v-list-tile-title>{{ action | splitCaps }}</v-list-tile-title>
-                  </v-list-tile>
+                    {{ $filters.splitCaps(action) }}
+                  </v-list-item>
                 </v-list>
               </v-menu>
             </div>
           </td>
         </tr>
       </template>
-      <template slot="no-data">
-        <div class="text-xs-center">
+      <template #no-data>
+        <div class="text-center">
           <span v-if="isLoading">{{ $t('Loading') }}...</span>
           <span v-if="!isLoading">{{ $t('NoDataAvailable') }}</span>
         </div>
       </template>
-    </v-data-table>
+    </v-data-table-server>
   </div>
 </template>
 
 <script>
 import debounce from 'lodash/debounce'
-import get from 'lodash/get'
-import DateTime from './lib/DateTime'
+import DateTime from './lib/DateTime.vue'
 import moment from 'moment'
 import i18n from '@/plugins/i18n'
+import filters from '@/filters'
 
 export default {
   components: {
@@ -512,41 +509,44 @@ export default {
       default: () => []
     }
   },
-  data: vm => ({
+  emits: ['set-alert'],
+  data: () => ({
     search: '',
     headersMap: {
-      id: { text: i18n.t('AlertId'), value: 'id' },
-      resource: { text: i18n.t('Resource'), value: 'resource' },
-      event: { text: i18n.t('Event'), value: 'event' },
-      environment: { text: i18n.t('Environment'), value: 'environment' },
-      severity: { text: i18n.t('Severity'), value: 'severity' },
-      correlate: { text: i18n.t('Correlate'), value: 'correlate' },
-      status: { text: i18n.t('Status'), value: 'status' },
-      service: { text: i18n.t('Service'), value: 'service' },
-      group: { text: i18n.t('Group'), value: 'group' },
-      value: { text: i18n.t('Value'), value: 'value', class: 'value-header' },
-      text: { text: i18n.t('Description'), value: 'text', class: 'text-header' },
-      tags: { text: i18n.t('Tags'), value: 'tags' },
-      attributes: { text: i18n.t('Attribute'), value: 'attributes' },
-      origin: { text: i18n.t('Origin'), value: 'origin' },
-      type: { text: i18n.t('Type'), value: 'type' },
-      createTime: { text: i18n.t('CreateTime'), value: 'createTime' },
-      timeout: { text: i18n.t('Timeout'), value: 'timeout' },
-      timeoutLeft: { text: i18n.t('TimeoutLeft'), value: 'timeoutLeft' },
-      customer: { text: i18n.t('Customer'), value: 'customer' },
-      duplicateCount: { text: i18n.t('Dupl'), value: 'duplicateCount' },
-      repeat: { text: i18n.t('Repeat'), value: 'repeat' },
-      previousSeverity: { text: i18n.t('PrevSeverity'), value: 'previousSeverity' },
-      trendIndication: { text: i18n.t('TrendIndication'), value: 'trendIndication' },
-      receiveTime: { text: i18n.t('ReceiveTime'), value: 'receiveTime' },
-      duration: { text: i18n.t('Duration'), value: 'duration' },
-      lastReceiveId: { text: i18n.t('LastReceiveId'), value: 'lastReceiveId' },
-      lastReceiveTime: { text: i18n.t('LastReceiveTime'), value: 'lastReceiveTime' },
-      note: { text: i18n.t('LastNote'), value: 'note', sortable: false }
+      id: { title: i18n.t('AlertId'), key: 'id' },
+      resource: { title: i18n.t('Resource'), key: 'resource' },
+      event: { title: i18n.t('Event'), key: 'event' },
+      environment: { title: i18n.t('Environment'), key: 'environment' },
+      severity: { title: i18n.t('Severity'), key: 'severity' },
+      correlate: { title: i18n.t('Correlate'), key: 'correlate' },
+      status: { title: i18n.t('Status'), key: 'status' },
+      service: { title: i18n.t('Service'), key: 'service' },
+      group: { title: i18n.t('Group'), key: 'group' },
+      value: { title: i18n.t('Value'), key: 'value', headerProps: { class: 'value-header' } },
+      text: { title: i18n.t('Description'), key: 'text', headerProps: { class: 'text-header' } },
+      tags: { title: i18n.t('Tags'), key: 'tags' },
+      attributes: { title: i18n.t('Attribute'), key: 'attributes' },
+      origin: { title: i18n.t('Origin'), key: 'origin' },
+      type: { title: i18n.t('Type'), key: 'type' },
+      createTime: { title: i18n.t('CreateTime'), key: 'createTime' },
+      timeout: { title: i18n.t('Timeout'), key: 'timeout' },
+      timeoutLeft: { title: i18n.t('TimeoutLeft'), key: 'timeoutLeft' },
+      customer: { title: i18n.t('Customer'), key: 'customer' },
+      duplicateCount: { title: i18n.t('Dupl'), key: 'duplicateCount' },
+      repeat: { title: i18n.t('Repeat'), key: 'repeat' },
+      previousSeverity: { title: i18n.t('PrevSeverity'), key: 'previousSeverity' },
+      trendIndication: { title: i18n.t('TrendIndication'), key: 'trendIndication' },
+      receiveTime: { title: i18n.t('ReceiveTime'), key: 'receiveTime' },
+      duration: { title: i18n.t('Duration'), key: 'duration' },
+      lastReceiveId: { title: i18n.t('LastReceiveId'), key: 'lastReceiveId' },
+      lastReceiveTime: { title: i18n.t('LastReceiveTime'), key: 'lastReceiveTime' },
+      note: { title: i18n.t('LastNote'), key: 'note', sortable: false }
     },
     details: false,
     selectedId: null,
-    multiselect: false,
+    // "All" rows per page is sent to the server as the total count, so
+    // remember that "All" was chosen to keep showing it in the footer
+    allRowsPerPage: false,
     timer: null
   }),
   computed: {
@@ -593,16 +593,59 @@ export default {
         this.$store.dispatch('alerts/setPagination', value)
       }
     },
+    totalItems() {
+      return this.pagination.totalItems || 0
+    },
+    rowsPerPageItems() {
+      const items = [...(this.pagination.rowsPerPageItems || [])]
+      if (!items.includes(100)) {
+        items.push(100)
+      }
+      return [...items, { value: -1, title: 'All' }]
+    },
+    page: {
+      get() {
+        return this.pagination.page
+      },
+      set(value) {
+        this.pagination = { page: value }
+      }
+    },
+    itemsPerPage: {
+      get() {
+        const rowsPerPage = this.pagination.rowsPerPage
+        return this.allRowsPerPage || !this.rowsPerPageItems.includes(rowsPerPage) ? -1 : rowsPerPage
+      },
+      set(value) {
+        this.allRowsPerPage = value === -1
+        this.pagination = {
+          page: 1,
+          rowsPerPage: value === -1 ? Math.max(this.totalItems, 1) : value
+        }
+      }
+    },
+    sortBy: {
+      get() {
+        const { sortBy, descending } = this.pagination
+        return typeof sortBy === 'string' && sortBy !== 'default'
+          ? [{ key: sortBy, order: descending ? 'desc' : 'asc' }]
+          : []
+      },
+      set(value) {
+        const sort = value && value[0]
+        this.pagination = {
+          sortBy: sort ? sort.key : null,
+          descending: sort ? sort.order === 'desc' : false
+        }
+      }
+    },
     actions() {
       return this.$config.actions
     },
     customHeaders() {
-      return [
-        ...this.$config.columns.map(c =>
-          this.headersMap[c] || { text: this.$options.filters.capitalize(c), value: 'attributes.' + c }
-        ),
-        { text: '', value: '__actions', sortable: false, class: 'actions-header' }
-      ]
+      return this.$config.columns.map(c =>
+        this.headersMap[c] || { title: filters.capitalize(c), key: 'attributes.' + c }
+      )
     },
     selectedItem() {
       return this.alerts.filter(a => a.id == this.selectedId)[0]
@@ -630,7 +673,14 @@ export default {
   },
   watch: {
     rowsPerPage(val) {
+      this.allRowsPerPage = false
       this.pagination = Object.assign({}, this.pagination, {rowsPerPage: val})
+    },
+    totalItems(val) {
+      // keep "All" showing every alert when more arrive
+      if (this.allRowsPerPage && val > this.pagination.rowsPerPage) {
+        this.pagination = { rowsPerPage: val }
+      }
     }
   },
   methods: {
@@ -655,10 +705,10 @@ export default {
     },
     textColor(severity) {
       if (this.severityColor(severity) === 'black' || this.severityColor(severity) === '#000000') {
-        return 'white--text'
+        return 'text-white'
       }
       return this.$store.getters.getConfig('colors').text
-        ? `${this.$store.getters.getConfig('colors').text}--text`
+        ? `text-${this.$store.getters.getConfig('colors').text}`
         : ''
     },
     severityColor(severity) {
@@ -727,94 +777,36 @@ export default {
 </script>
 
 <style>
-.alert-table .v-table th,
-.alert-table .v-table td {
+.alert-table > .v-table__wrapper > table > thead > tr > th,
+.alert-table > .v-table__wrapper > table > tbody > tr > td {
   padding: 0px 5px !important;
 }
 
-.alert-table .v-data-table__th {
-  height: 48px !important;
-  color: rgba(var(--v-theme-on-surface), 0.54) !important;
-  font-size: 13px !important;
-  font-weight: 400 !important;
-}
-
-.alert-table .v-data-table-header__content {
-  font-size: inherit;
-  font-weight: inherit;
-}
-
-.alert-table .v-data-table__td {
-  font-size: 14px;
-}
-
-.alert-table .v-data-table-footer {
-  min-height: 52px;
-  color: rgba(var(--v-theme-on-surface), 0.6);
-  font-size: 13px;
-}
-
-.alert-table .v-table__wrapper {
-  overflow-x: hidden;
-}
-
-.alert-table table {
-  width: 100%;
-  max-width: 100%;
-  table-layout: fixed;
-}
-
-.value-header {
+.alert-table .value-header {
   width: var(--value-width);
-  max-width: var(--value-width);
+  min-width: var(--value-width);
 }
 
-.value-cell {
-  width: var(--value-width);
-  max-width: var(--value-width);
-  overflow: hidden;
-}
-
-.text-header {
+.alert-table .text-header {
   width: var(--text-width);
-  max-width: var(--text-width);
+  min-width: var(--text-width);
 }
 
-.text-cell {
-  width: var(--text-width);
-  max-width: var(--text-width);
-  overflow: hidden;
-}
-
-.resource-cell {
-  width: 28%;
-  max-width: 520px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.service-cell {
-  max-width: 220px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.actions-header,
-.alert-actions-cell {
-  width: 190px;
-  overflow: hidden;
-}
-
-.comfortable table.v-table tbody td, table.v-table tbody th {
+.alert-table.comfortable > .v-table__wrapper > table > tbody > tr > td {
   height: 42px !important;
 }
 
-.compact table.v-table tbody td, table.v-table tbody th {
+.alert-table.compact > .v-table__wrapper > table > tbody > tr > td {
   height: 34px !important;
 }
 
-.alert-table .v-table tbody td {
+.alert-table > .v-table__wrapper > table > tbody > tr > td {
   border-top: 1px solid rgb(221, 221, 221);
+}
+
+/* containing block for the action buttons shown on hover/focus */
+.alert-table > .v-table__wrapper > table > tbody > tr {
+  position: relative;
 }
 
 .fixed-table {
@@ -823,12 +815,12 @@ export default {
   width: 100%;
 }
 
-i.trend-arrow {
+.alert-table i.trend-arrow {
   width: 24px !important;
 }
 
-div.select-box {
-  width: 24px !important;
+.alert-table .select-box {
+  flex: none;
 }
 
 .label {
@@ -879,38 +871,12 @@ div.select-box {
   filter: brightness(0.87);
 }
 
-.btn--plain {
-  height: 30px !important;
-  width: 30px !important;
-  min-width: 30px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  font-size: 24px;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-.btn--plain {
-  padding: 0;
-  opacity: 0.6;
-}
-.btn--plain:before {
-  background-color: transparent !important;
-  transition: none !important;
-}
-.btn--plain .v-btn__overlay,
-.btn--plain .v-btn__underlay {
-  display: none !important;
-}
-.btn--plain:hover {
-  opacity: 1;
-}
-
 div.action-buttons {
-  position: static;
-  display: flex;
-  align-items: center;
+  position: absolute;
   opacity: 0;
-  height: 100%;
+  right: 0;
+  top: 0.5em;
+  height: 2em;
 }
 
 tr:hover div.action-buttons {
@@ -922,7 +888,7 @@ tr:focus-within div.action-buttons {
 }
 
 .alert-table tr:focus {
-  outline: 2px solid var(--v-primary-base, #3f51b5);
+  outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: -2px;
 }
 

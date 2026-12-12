@@ -1,7 +1,6 @@
-import './compat'
 import bootstrap from './services/config'
 
-import * as VueRuntime from 'vue'
+import {createApp} from 'vue'
 
 import {createStore} from './store'
 import {createRouter} from './router'
@@ -15,19 +14,10 @@ import vuetify from '@/plugins/vuetify'
 
 import App from './App.vue'
 
-import '@/directives/hasPerms'
-
-import '@/filters/capitalize'
-import '@/filters/date'
-import '@/filters/days'
-import '@/filters/hhmmss'
-import '@/filters/shortId'
-import '@/filters/splitCaps'
-import '@/filters/timeago'
-import '@/filters/until'
+import hasPerms from '@/directives/hasPerms'
+import filters from '@/filters'
 
 export const store = createStore()
-const createApp = (VueRuntime as any).createApp
 
 bootstrap.getConfig().then(config => {
   store.dispatch('updateConfig', config)
@@ -45,6 +35,8 @@ bootstrap.getConfig().then(config => {
   const app = createApp(App)
   app.config.globalProperties.$config = config
   app.config.globalProperties.$http = axios
+  app.config.globalProperties.$filters = filters
+  app.directive('has-perms', hasPerms)
   app.use(store)
   app.use(router)
   app.use(i18n)

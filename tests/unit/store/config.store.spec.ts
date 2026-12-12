@@ -1,8 +1,5 @@
 import configStore from '@/store/modules/config.store'
 
-jest.mock('vue-object-merge', () => {
-  return (state: any, config: any) => Object.assign(state, config)
-})
 
 const {state: defaultState, mutations, actions, getters} = configStore
 

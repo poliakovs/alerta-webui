@@ -7,17 +7,15 @@
       <v-form ref="form">
         <v-card>
           <v-card-title>
-            <span class="headline">
+            <span class="text-h5">
               {{ formTitle }}
             </span>
           </v-card-title>
 
           <v-card-text>
-            <v-container grid-list-md>
-              <v-layout wrap>
-                <v-flex
-                  xs12
-                >
+            <v-container>
+              <v-row dense>
+                <v-col cols="12">
                   <v-text-field
                     v-model.trim="editedItem.match"
                     :label="$t('LookUp')"
@@ -26,41 +24,37 @@
                     :rules="[rules.required]"
                     required
                   />
-                  <v-flex
-                    xs12
+                  <v-chip
+                    v-show="editedItem.customer"
+                    closable
+                    @click:close="editedItem.customer = null"
                   >
-                    <v-chip
-                      v-show="editedItem.customer"
-                      close
-                      @click="editedItem.customer = null"
-                    >
-                      <strong>{{ editedItem.customer }}</strong>&nbsp;
-                      <span>({{ $t('customer') }})</span>
-                    </v-chip>
-                  </v-flex>
+                    <strong>{{ editedItem.customer }}</strong>&nbsp;
+                    <span>({{ $t('customer') }})</span>
+                  </v-chip>
                   <v-text-field
                     v-model.trim="editedItem.customer"
                     :label="$t('Customer')"
                     :rules="[rules.required]"
                     required
                   />
-                </v-flex>
-              </v-layout>
+                </v-col>
+              </v-row>
             </v-container>
           </v-card-text>
 
           <v-card-actions>
             <v-spacer />
             <v-btn
-              color="blue darken-1"
-              flat
+              color="blue-darken-1"
+              variant="text"
               @click="close"
             >
               {{ $t('Cancel') }}
             </v-btn>
             <v-btn
-              color="blue darken-1"
-              flat
+              color="blue-darken-1"
+              variant="text"
               @click="validate"
             >
               {{ $t('Save') }}
@@ -71,12 +65,12 @@
     </v-dialog>
 
     <v-card>
-      <v-card-title class="title">
+      <v-card-title class="text-h6">
         {{ $t('Customers') }}
         <v-spacer />
         <v-text-field
           v-model="search"
-          append-icon="search"
+          append-inner-icon="search"
           :label="$t('Search')"
           single-line
           hide-details
@@ -84,72 +78,71 @@
       </v-card-title>
 
       <v-data-table
+        v-model:page="page"
+        v-model:items-per-page="itemsPerPage"
+        v-model:sort-by="sortBy"
         :headers="headers"
         :items="customers"
-        :rows-per-page-items="rowsPerPageItems"
-        :pagination.sync="pagination"
+        :items-per-page-options="rowsPerPageItems"
         class="px-2"
         :search="search"
         :loading="isLoading"
         must-sort
-        sort-icon="arrow_drop_down"
       >
-        <template
-          #items="props"
-        >
-          <td>{{ props.item.match }}</td>
-          <td>
-            <v-chip>
-              <strong>{{ props.item.customer }}</strong>&nbsp;
-              <span>({{ $t('customer') }})</span>
-            </v-chip>
-          </td>
-          <td class="text-no-wrap">
-            <v-btn
-              v-has-perms.disable="'admin:customers'"
-              icon
-              class="btn--plain mr-0"
-              @click="editItem(props.item)"
-            >
-              <v-icon
-                small
-                color="grey darken-3"
+        <template #item="{ item }">
+          <tr>
+            <td>{{ item.match }}</td>
+            <td>
+              <v-chip>
+                <strong>{{ item.customer }}</strong>&nbsp;
+                <span>({{ $t('customer') }})</span>
+              </v-chip>
+            </td>
+            <td class="text-no-wrap">
+              <v-btn
+                v-has-perms.disable="'admin:customers'"
+                icon
+                variant="text"
+                class="btn--plain mr-0"
+                @click="editItem(item)"
               >
-                edit
-              </v-icon>
-            </v-btn>
-            <v-btn
-              v-has-perms.disable="'admin:customers'"
-              icon
-              class="btn--plain mx-0"
-              @click="deleteItem(props.item)"
-            >
-              <v-icon
-                small
-                color="grey darken-3"
+                <v-icon
+                  size="small"
+                  color="grey-darken-3"
+                >
+                  edit
+                </v-icon>
+              </v-btn>
+              <v-btn
+                v-has-perms.disable="'admin:customers'"
+                icon
+                variant="text"
+                class="btn--plain mx-0"
+                @click="deleteItem(item)"
               >
-                delete
-              </v-icon>
-            </v-btn>
-          </td>
+                <v-icon
+                  size="small"
+                  color="grey-darken-3"
+                >
+                  delete
+                </v-icon>
+              </v-btn>
+            </td>
+          </tr>
         </template>
-        <template slot="no-data">
+        <template #no-data>
           <v-alert
-            :value="true"
             color="error"
             icon="warning"
           >
-            {{ $t('NoDisplay') }}
+            <template v-if="search">
+              {{ $t('SearchNoResult1') }} "{{ search }}" {{ $t('SearchNoResult2') }}
+            </template>
+            <template v-else>
+              {{ $t('NoDisplay') }}
+            </template>
           </v-alert>
         </template>
-        <v-alert
-          slot="no-results"
-          :value="true"
-          color="error"
-          icon="warning"
-        >
-          {{ $t('SearchNoResult1') }} "{{ search }}" {{ $t('SearchNoResult2') }}
-        </v-alert>
       </v-data-table>
     </v-card>
 
@@ -161,7 +154,7 @@
 </template>
 
 <script>
-import ListButtonAdd from './lib/ListButtonAdd'
+import ListButtonAdd from './lib/ListButtonAdd.vue'
 import i18n from '@/plugins/i18n'
 
 export default {
@@ -169,20 +162,16 @@ export default {
     ListButtonAdd
   },
   data: () => ({
-    descending: true,
     page: 1,
+    itemsPerPage: 20,
+    sortBy: [{ key: 'match', order: 'asc' }],
     rowsPerPageItems: [10, 20, 30, 40, 50],
-    pagination: {
-      sortBy: 'match',
-      rowsPerPage: 20
-    },
-    // totalItems: number,
     search: '',
     dialog: false,
     headers: [
-      { text: i18n.t('LookUp'), value: 'match' },
-      { text: i18n.t('Customer'), value: 'customer' },
-      { text: i18n.t('Actions'), value: 'name', sortable: false }
+      { title: i18n.t('LookUp'), key: 'match' },
+      { title: i18n.t('Customer'), key: 'customer' },
+      { title: i18n.t('Actions'), key: 'actions', sortable: false }
     ],
     editedId: null,
     editedItem: {
@@ -243,8 +232,9 @@ export default {
         this.editedId = null
       }, 300)
     },
-    validate() {
-      if (this.$refs.form.validate()) {
+    async validate() {
+      const { valid } = await this.$refs.form.validate()
+      if (valid) {
         this.$refs.form.resetValidation()
         this.save()
       }

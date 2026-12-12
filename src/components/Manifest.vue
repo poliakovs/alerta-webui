@@ -2,70 +2,76 @@
   <v-data-table
     :headers="headers"
     :items="manifest"
+    :items-per-page="-1"
     class="px-2"
-    hide-actions
+    hide-default-footer
+    hover
   >
-    <template
-      #items="props"
-    >
-      <td class="text-xs-center">
-        {{ version }}
-      </td>
-      <td>
-        <span class="hidden-sm-and-down">{{ application | capitalize }} {{ $t('API') }} </span>{{ props.item.release }}
-      </td>
-      <td>{{ props.item.build }}</td>
-      <td>
-        <date-time
-          v-if="props.item.date"
-          :value="props.item.date"
-          format="mediumDate"
-        />
-      </td>
-      <td>
-        <span class="hidden-sm-and-down">{{ props.item.revision }}</span>
-        <span class="show-md-and-up">{{ props.item.revision.substring(0, 7) }}</span>
-        <a
-          :href="`https://github.com/alerta/alerta/commit/${props.item.revision}`"
-          target="_blank"
-        >
-          <v-tooltip right>
-            {{ $t('OpenGitHub') }}
-            <v-icon
-              slot="activator"
-              small
-            >launch</v-icon>
-          </v-tooltip>
-        </a>
-      </td>
-      <td>
-        <a
-          :href="$config.endpoint"
-          target="_blank"
-        >
-          <span class="monospace">{{ $config.endpoint }}</span>
-        </a>
-        <v-tooltip
-          :key="copyIconText"
-          top
-        >
-          <v-icon
-            slot="activator"
-            small
-            class="px-1"
-            @click="clipboardCopy($config.endpoint)"
+    <template #item="{ item }">
+      <tr>
+        <td class="text-center">
+          {{ version }}
+        </td>
+        <td>
+          <span class="hidden-sm-and-down">{{ $filters.capitalize(application) }} {{ $t('API') }}</span> {{ item.release }}
+        </td>
+        <td>{{ item.build }}</td>
+        <td>
+          <date-time
+            v-if="item.date"
+            :value="item.date"
+            format="mediumDate"
+          />
+        </td>
+        <td>
+          <span class="hidden-sm-and-down">{{ item.revision }}</span>
+          <span class="show-md-and-up">{{ item.revision.substring(0, 7) }}</span>
+          <a
+            :href="`https://github.com/alerta/alerta/commit/${item.revision}`"
+            target="_blank"
           >
-            content_copy
-          </v-icon>
-          <span>{{ copyIconText }}</span>
-        </v-tooltip>
-      </td>
+            <v-tooltip location="right">
+              <template #activator="{ props }">
+                <v-icon
+                  v-bind="props"
+                  size="small"
+                >launch</v-icon>
+              </template>
+              {{ $t('OpenGitHub') }}
+            </v-tooltip>
+          </a>
+        </td>
+        <td>
+          <a
+            :href="$config.endpoint"
+            target="_blank"
+          >
+            <span class="monospace">{{ $config.endpoint }}</span>
+          </a>
+          <v-tooltip
+            :key="copyIconText"
+            location="top"
+          >
+            <template #activator="{ props }">
+              <v-icon
+                v-bind="props"
+                size="small"
+                class="px-1"
+                @click="clipboardCopy($config.endpoint)"
+              >
+                content_copy
+              </v-icon>
+            </template>
+            <span>{{ copyIconText }}</span>
+          </v-tooltip>
+        </td>
+      </tr>
     </template>
   </v-data-table>
 </template>
 
 <script>
-import DateTime from './lib/DateTime'
+import DateTime from './lib/DateTime.vue'
 import i18n from '@/plugins/i18n'
 
 export default {
@@ -74,12 +80,12 @@ export default {
   },
   data: () => ({
     headers: [
-      {text: i18n.t('WebUI'), value: 'version', sortable: false},
-      {text: i18n.t('API'), value: 'release', sortable: false},
-      {text: i18n.t('Build'), value: 'build', sortable: false},
-      {text: i18n.t('Date'), value: 'date', sortable: false},
-      {text: i18n.t('GitRevision'), value: 'revision', sortable: false},
-      {text: i18n.t('APIEndpoint'), value: 'endpoint', sortable: false}
+      {title: i18n.t('WebUI'), key: 'version', sortable: false},
+      {title: i18n.t('API'), key: 'release', sortable: false},
+      {title: i18n.t('Build'), key: 'build', sortable: false},
+      {title: i18n.t('Date'), key: 'date', sortable: false},
+      {title: i18n.t('GitRevision'), key: 'revision', sortable: false},
+      {title: i18n.t('APIEndpoint'), key: 'endpoint', sortable: false}
     ],
     manifest: [],
     copyIconText: i18n.t('Copy')
@@ -125,6 +131,15 @@ export default {
 </script>
 
 <style scoped>
+/* Vuetify 1.5 coloured links with the primary theme colour and greyed out standalone icons */
+a {
+  color: rgb(var(--v-theme-primary));
+}
+
+.v-icon {
+  color: rgba(var(--v-theme-on-surface), 0.54);
+}
+
 .monospace {
   font-family: SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier,
     monospace;

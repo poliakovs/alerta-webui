@@ -5,7 +5,7 @@ module.exports = {
     browser: true
   },
   extends: [
-    "plugin:vue/recommended",
+    "plugin:vue/vue3-recommended",
     "@vue/eslint-config-typescript"
   ],
   rules: {

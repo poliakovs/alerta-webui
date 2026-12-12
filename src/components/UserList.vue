@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="user-list">
     <v-dialog
       v-model="dialog"
       max-width="500px"
@@ -10,18 +10,18 @@
       >
         <v-card>
           <v-card-title>
-            <span class="headline">
+            <span class="text-h5">
               {{ formTitle }}
             </span>
           </v-card-title>
 
           <v-card-text>
-            <v-container grid-list-md>
-              <v-layout wrap>
-                <v-flex
-                  xs12
-                  sm6
-                  md9
+            <v-container>
+              <v-row dense>
+                <v-col
+                  cols="12"
+                  sm="6"
+                  md="9"
                 >
                   <v-text-field
                     v-model.trim="editedItem.name"
@@ -30,23 +30,24 @@
                     :rules="[rules.required]"
                     required
                   />
-                </v-flex>
-                <v-flex
-                  xs12
-                  sm6
-                  md3
+                </v-col>
+                <v-col
+                  cols="12"
+                  sm="6"
+                  md="3"
                 >
                   <v-switch
                     v-model="editedItem.status"
-                    :true-value="'active'"
-                    :false-value="'inactive'"
+                    class="mt-3"
+                    true-value="active"
+                    false-value="inactive"
                     :label="$t('Active')"
                   />
-                </v-flex>
-                <v-flex
-                  xs12
-                  sm6
-                  md9
+                </v-col>
+                <v-col
+                  cols="12"
+                  sm="6"
+                  md="9"
                 >
                   <v-text-field
                     v-model.trim="editedItem.login"
@@ -55,11 +56,11 @@
                     :rules="[rules.required]"
                     required
                   />
-                </v-flex>
-                <v-flex
-                  xs12
-                  sm6
-                  md9
+                </v-col>
+                <v-col
+                  cols="12"
+                  sm="6"
+                  md="9"
                 >
                   <v-text-field
                     v-model.trim="editedItem.email"
@@ -68,151 +69,149 @@
                     :rules="[rules.required]"
                     required
                   />
-                </v-flex>
-                <v-flex
-                  xs12
-                  sm6
-                  md3
+                </v-col>
+                <v-col
+                  cols="12"
+                  sm="6"
+                  md="3"
                 >
                   <v-checkbox
                     v-model="editedItem.email_verified"
+                    class="mt-3"
                     :label="$t('Verified')"
                   />
-                </v-flex>
+                </v-col>
 
-                <v-flex
-                  xs12
-                  sm6
+                <v-col
+                  cols="12"
+                  sm="6"
                 >
                   <v-text-field
                     v-show="isBasicAuth"
                     v-model="editedItem.password"
-                    :append-icon="
-                      showPassword ? 'visibility_off' : 'visibility'
-                    "
+                    :append-inner-icon="showPassword ? 'visibility_off' : 'visibility'"
                     :rules="isBasicAuth ? [rules.min] : []"
                     :type="showPassword ? 'text' : 'password'"
                     name="input-10-2"
                     :label="$t('Password')"
-                    class="input-group--focused"
                     autocomplete="new-password"
-                    @click:append="showPassword = !showPassword"
+                    @click:append-inner="showPassword = !showPassword"
                   />
                   <v-text-field
                     v-show="!isBasicAuth"
                     disabled
-                    append-icon="visibility"
+                    append-inner-icon="visibility"
                     :label="$t('Password')"
                   />
-                </v-flex>
-                <v-flex
-                  xs12
-                  sm6
+                </v-col>
+                <v-col
+                  cols="12"
+                  sm="6"
                 >
                   <v-text-field
                     v-show="isBasicAuth"
-                    :append-icon="
-                      showPassword ? 'visibility_off' : 'visibility'
-                    "
+                    :append-inner-icon="showPassword ? 'visibility_off' : 'visibility'"
                     :rules="isBasicAuth ? [rules.passwordMatch] : []"
                     :type="showPassword ? 'text' : 'password'"
                     name="input-10-2"
                     :label="$t('ConfirmPassword')"
-                    :value="editedItem.confirmPassword"
+                    :model-value="editedItem.confirmPassword"
                     autocomplete="new-password"
-                    @click:append="showPassword = !showPassword"
+                    @click:append-inner="showPassword = !showPassword"
                   />
                   <v-text-field
                     v-show="!isBasicAuth"
                     disabled
-                    append-icon="visibility"
+                    append-inner-icon="visibility"
                     :label="$t('ConfirmPassword')"
                   />
-                </v-flex>
+                </v-col>
 
-                <v-flex
-                  xs12
-                  sm6
-                  md12
+                <v-col
+                  cols="12"
+                  sm="6"
+                  md="12"
                 >
                   <v-select
                     v-model="userGroups"
                     :items="allGroups"
                     :label="$t('Groups')"
-                    item-text="name"
+                    item-title="name"
                     item-value="id"
+                    variant="solo"
+                    single-line
                     chips
-                    solo
                     multiple
                     :disabled="!editedId"
                   >
-                    <template
-                      #selection="data"
-                    >
+                    <template #chip="{ props, item }">
                       <v-chip
-                        :selected="data.selected"
-                        close
+                        v-bind="props"
+                        size="default"
+                        closable
                       >
-                        <strong>{{ data.item.name }}</strong>&nbsp;
+                        <strong>{{ item.title }}</strong>&nbsp;
                         <span>({{ $t('Group') }})</span>
                       </v-chip>
                     </template>
                   </v-select>
-                </v-flex>
+                </v-col>
 
-                <v-flex
-                  xs12
-                  sm6
-                  md12
+                <v-col
+                  cols="12"
+                  sm="6"
+                  md="12"
                 >
                   <v-autocomplete
-                    v-model="editedItem.roles"
+                    :model-value="editedItem.roles"
                     :items="allowedRoles"
                     :label="$t('Roles')"
+                    variant="solo"
+                    single-line
                     chips
                     clearable
-                    solo
+                    persistent-clear
                     multiple
+                    @update:model-value="editedItem.roles = $event || []"
                   >
-                    <template
-                      #selection="data"
-                    >
+                    <template #chip="{ props, item }">
                       <v-chip
-                        :selected="data.selected"
-                        close
+                        v-bind="props"
+                        size="default"
+                        closable
                       >
-                        <strong>{{ data.item }}</strong>&nbsp;
+                        <strong>{{ item.raw }}</strong>&nbsp;
                         <span>({{ $t('role') }})</span>
                       </v-chip>
                     </template>
                   </v-autocomplete>
-                </v-flex>
-                <v-flex
-                  xs12
-                  sm6
-                  md12
+                </v-col>
+                <v-col
+                  cols="12"
+                  sm="6"
+                  md="12"
                 >
                   <v-text-field
                     v-model.trim="editedItem.text"
                     :label="$t('Comment')"
                   />
-                </v-flex>
-              </v-layout>
+                </v-col>
+              </v-row>
             </v-container>
           </v-card-text>
 
           <v-card-actions>
             <v-spacer />
             <v-btn
-              color="blue darken-1"
-              flat
+              color="blue-darken-1"
+              variant="text"
               @click="close"
             >
               {{ $t('Cancel') }}
             </v-btn>
             <v-btn
-              color="blue darken-1"
-              flat
+              color="blue-darken-1"
+              variant="text"
               @click="validate"
             >
               {{ $t('Save') }}
@@ -223,189 +222,204 @@
     </v-dialog>
 
     <v-card>
-      <v-card-title class="title user-list-toolbar">
-        <span class="user-list-title">{{ $t('Users') }}</span>
-        <div class="user-list-filters">
-          <v-btn-toggle
-            v-model="status"
-            class="user-status-filter"
-            multiple
+      <v-card-title class="text-h6">
+        {{ $t('Users') }}
+        <v-spacer />
+        <v-btn-toggle
+          v-model="status"
+          class="user-list__status"
+          :elevation="status.length ? 2 : 0"
+          rounded="sm"
+          density="compact"
+          divided
+          multiple
+        >
+          <v-btn
+            value="active"
+            variant="text"
+            min-width="0"
+            class="px-2"
           >
-            <v-btn
-              value="active"
-              variant="text"
-              :title="$t('Active')"
+            <v-icon>check_circle</v-icon>
+            <v-tooltip
+              activator="parent"
+              location="bottom"
             >
-              <v-icon>check_circle</v-icon>
-            </v-btn>
-            <v-btn
-              value="inactive"
-              variant="text"
-              :title="$t('Inactive')"
+              {{ $t('Active') }}
+            </v-tooltip>
+          </v-btn>
+          <v-btn
+            value="inactive"
+            variant="text"
+            min-width="0"
+            class="px-2"
+          >
+            <v-icon>block</v-icon>
+            <v-tooltip
+              activator="parent"
+              location="bottom"
             >
-              <v-icon>block</v-icon>
-            </v-btn>
-          </v-btn-toggle>
-          <div class="user-role-filter">
-            <v-autocomplete
-              v-model="wantRoles"
-              :items="allowedRoles"
-              :label="$t('Roles')"
-              density="compact"
-              hide-details
-              chips
-              multiple
-            >
-              <template
-                #selection="data"
+              {{ $t('Inactive') }}
+            </v-tooltip>
+          </v-btn>
+        </v-btn-toggle>
+        <v-spacer />
+        <v-col
+          cols="3"
+          class="pa-0 mr-4 pt-6"
+        >
+          <v-autocomplete
+            :model-value="wantRoles"
+            :items="allowedRoles"
+            :label="$t('Roles')"
+            chips
+            multiple
+            @update:model-value="wantRoles = $event || []"
+          >
+            <template #chip="{ props, item }">
+              <v-chip
+                v-bind="props"
+                size="default"
+                closable
               >
-                <v-chip
-                  :selected="data.selected"
-                  close
-                >
-                  <strong>{{ data.item }}</strong>&nbsp;
-                  <span>({{ $t('role') }})</span>
-                </v-chip>
-              </template>
-            </v-autocomplete>
-          </div>
-          <div class="user-search-filter">
-            <v-text-field
-              v-model="search"
-              append-icon="search"
-              :label="$t('Search')"
-              density="compact"
-              single-line
-              hide-details
-            />
-          </div>
-        </div>
+                <strong>{{ item.raw }}</strong>&nbsp;
+                <span>({{ $t('role') }})</span>
+              </v-chip>
+            </template>
+          </v-autocomplete>
+        </v-col>
+        <v-col
+          cols="6"
+          class="pa-0"
+        >
+          <v-text-field
+            v-model="search"
+            append-inner-icon="search"
+            :label="$t('Search')"
+            single-line
+            hide-details
+          />
+        </v-col>
       </v-card-title>
 
       <v-data-table
+        v-model:page="page"
+        v-model:items-per-page="itemsPerPage"
+        v-model:sort-by="sortBy"
         :headers="headers"
-        :items="users"
-        :rows-per-page-items="rowsPerPageItems"
-        :pagination.sync="pagination"
+        :items="filteredUsers"
+        :items-per-page-options="rowsPerPageItems"
         class="px-2"
         :search="search"
-        :custom-filter="customFilter"
         :loading="isLoading"
         must-sort
-        sort-icon="arrow_drop_down"
       >
-        <template
-          #items="props"
-        >
-          <td>{{ props.item.name }}</td>
-          <td class="text-xs-center">
-            <v-tooltip top>
-              <v-icon
-                slot="activator"
-                :color="props.item.status == 'active' ? 'primary' : ''"
-                @click="toggleUserStatus(props.item)"
+        <template #item="{ item }">
+          <tr>
+            <td>{{ item.name }}</td>
+            <td class="text-center">
+              <v-tooltip location="top">
+                <template #activator="{ props }">
+                  <v-icon
+                    v-bind="props"
+                    class="user-list__icon"
+                    :color="item.status == 'active' ? 'primary' : undefined"
+                    @click="toggleUserStatus(item)"
+                  >
+                    {{ item.status === 'active' ? 'toggle_on' : 'toggle_off' }}
+                  </v-icon>
+                </template>
+                <span>{{ $filters.capitalize(item.status) }}</span>
+              </v-tooltip>
+            </td>
+            <td>{{ item.login }}</td>
+            <td>{{ item.email }}</td>
+            <td class="text-center">
+              <v-tooltip location="top">
+                <template #activator="{ props }">
+                  <v-icon
+                    v-bind="props"
+                    class="user-list__icon"
+                    @click="toggleEmailVerified(item)"
+                  >
+                    {{ item.email_verified ? 'check_box' : 'check_box_outline_blank' }}
+                  </v-icon>
+                </template>
+                <span>
+                  {{ item.email_verified ? $t('EmailVerified') : $t('EmailNotVerified') }}
+                </span>
+              </v-tooltip>
+            </td>
+            <td>
+              <v-chip
+                v-for="role in item.roles"
+                :key="role"
               >
-                {{
-                  props.item.status === 'active' ? 'toggle_on' : 'toggle_off'
-                }}
-              </v-icon>
-              <span>{{ props.item.status | capitalize }}</span>
-            </v-tooltip>
-          </td>
-          <td>{{ props.item.login }}</td>
-          <td>{{ props.item.email }}</td>
-          <td class="text-xs-center">
-            <v-tooltip top>
-              <v-icon
-                slot="activator"
-                @click="toggleEmailVerified(props.item)"
+                <strong>{{ role }}</strong>&nbsp;
+                <span>({{ $t('role') }})</span>
+              </v-chip>
+            </td>
+            <td class="text-right">
+              <date-time
+                :value="item.createTime"
+                format="mediumDate"
+              />
+            </td>
+            <td class="text-right">
+              <date-time
+                v-if="item.lastLogin"
+                :value="item.lastLogin"
+                format="mediumDate"
+              />
+            </td>
+            <td class="text-right">
+              {{ item.text }}
+            </td>
+            <td class="text-no-wrap">
+              <v-btn
+                v-has-perms.disable="'admin:users'"
+                icon
+                variant="text"
+                class="btn--plain mr-0"
+                @click="editItem(item)"
               >
-                {{
-                  props.item.email_verified
-                    ? 'check_box'
-                    : 'check_box_outline_blank'
-                }}
-              </v-icon>
-              <span>
-                {{
-                  props.item.email_verified
-                    ? $t('EmailVerified')
-                    : $t('EmailNotVerified')
-                }}
-              </span>
-            </v-tooltip>
-          </td>
-          <td>
-            <v-chip
-              v-for="role in props.item.roles"
-              :key="role"
-            >
-              <strong>{{ role }}</strong>&nbsp;
-              <span>({{ $t('role') }})</span>
-            </v-chip>
-          </td>
-          <td class="text-xs-right">
-            <date-time
-              :value="props.item.createTime"
-              format="mediumDate"
-            />
-          </td>
-          <td class="text-xs-right">
-            <date-time
-              v-if="props.item.lastLogin"
-              :value="props.item.lastLogin"
-              format="mediumDate"
-            />
-          </td>
-          <td class="text-xs-right">
-            {{ props.item.text }}
-          </td>
-          <td class="text-no-wrap">
-            <v-btn
-              v-has-perms.disable="'admin:users'"
-              icon
-              class="btn--plain mr-0"
-              @click="editItem(props.item)"
-            >
-              <v-icon
-                small
-                color="grey darken-3"
+                <v-icon
+                  size="small"
+                  color="grey-darken-3"
+                >
+                  edit
+                </v-icon>
+              </v-btn>
+              <v-btn
+                v-has-perms.disable="'admin:users'"
+                icon
+                variant="text"
+                class="btn--plain mx-0"
+                @click="deleteItem(item)"
               >
-                edit
-              </v-icon>
-            </v-btn>
-            <v-btn
-              v-has-perms.disable="'admin:users'"
-              icon
-              class="btn--plain mx-0"
-              @click="deleteItem(props.item)"
-            >
-              <v-icon
-                small
-                color="grey darken-3"
-              >
-                delete
-              </v-icon>
-            </v-btn>
-          </td>
+                <v-icon
+                  size="small"
+                  color="grey-darken-3"
+                >
+                  delete
+                </v-icon>
+              </v-btn>
+            </td>
+          </tr>
         </template>
-        <template slot="no-data">
+        <template #no-data>
           <v-alert
-            :value="true"
             color="error"
             icon="warning"
           >
-            {{ $t('NoDisplay') }}
+            <template v-if="users.length">
+              {{ $t('SearchNoResult1') }} "{{ search }}" {{ $t('SearchNoResult2') }}.
+            </template>
+            <template v-else>
+              {{ $t('NoDisplay') }}
+            </template>
           </v-alert>
         </template>
-        <v-alert
-          slot="no-results"
-          :value="true"
-          color="error"
-          icon="warning"
-        >
-          {{ $t('SearchNoResult1') }} "{{ search }}" {{ $t('SearchNoResult2') }}.
-        </v-alert>
       </v-data-table>
     </v-card>
 
@@ -418,8 +432,8 @@
 </template>
 
 <script>
-import DateTime from './lib/DateTime'
-import ListButtonAdd from './lib/ListButtonAdd'
+import DateTime from './lib/DateTime.vue'
+import ListButtonAdd from './lib/ListButtonAdd.vue'
 import i18n from '@/plugins/i18n'
 
 export default {
@@ -428,34 +442,30 @@ export default {
     ListButtonAdd
   },
   data: vm => ({
-    descending: true,
     page: 1,
-    rowsPerPageItems: [10, 20, 30, 40, 50],
-    pagination: {
-      sortBy: 'name',
-      rowsPerPage: 20
-    },
-    // totalItems: number,
+    itemsPerPage: 20,
+    sortBy: [{ key: 'name', order: 'asc' }],
+    rowsPerPageItems: [10, 20, 30, 40, 50, 100, { value: -1, title: 'All' }],
     status: ['active', 'inactive'],
     search: '',
     wantRoles: [],
     dialog: false,
     headers: [
-      { text: i18n.t('Name'), value: 'name' },
-      { text: i18n.t('Status'), value: 'status' },
-      { text: i18n.t('Login'), value: 'login' },
-      { text: i18n.t('Email'), value: 'email' },
-      { text: i18n.t('VerifiedOrNot'), value: 'email_verified' },
-      { text: i18n.t('Roles'), value: 'roles' },
-      { text: i18n.t('Created'), value: 'createTime' },
-      { text: i18n.t('LastLogin'), value: 'lastLogin' },
-      { text: i18n.t('Comment'), value: 'text' },
-      { text: i18n.t('Actions'), value: 'name', sortable: false }
+      { title: i18n.t('Name'), key: 'name' },
+      { title: i18n.t('Status'), key: 'status' },
+      { title: i18n.t('Login'), key: 'login' },
+      { title: i18n.t('Email'), key: 'email' },
+      { title: i18n.t('VerifiedOrNot'), key: 'email_verified' },
+      { title: i18n.t('Roles'), key: 'roles' },
+      { title: i18n.t('Created'), key: 'createTime' },
+      { title: i18n.t('LastLogin'), key: 'lastLogin' },
+      { title: i18n.t('Comment'), key: 'text' },
+      { title: i18n.t('Actions'), key: 'actions', sortable: false }
     ],
     editedId: null,
     editedItem: {
       name: '',
-      status: vm.editedId ? null : 'active',
+      status: 'active',
       login: '',
       email: '',
       email_verified: false,
@@ -467,7 +477,7 @@ export default {
     editedGroups: null,
     defaultItem: {
       name: '',
-      status: vm.editedId ? null : 'active',
+      status: 'active',
       login: '',
       email: '',
       email_verified: false,
@@ -491,12 +501,17 @@ export default {
     users() {
       return this.$store.state.users.users.filter(u => !this.status || this.status.includes(u.status))
     },
+    filteredUsers() {
+      if (!this.wantRoles.length) return this.users
+      return this.users.filter(u => u.roles.some(x => this.wantRoles.includes(x)))
+    },
     allGroups() {
       return this.$store.state.groups.groups
     },
     userGroups: {
       get() {
-        return this.$store.state.users.groups
+        // the user's current groups until the selection is edited
+        return this.editedGroups || this.$store.state.users.groups
       },
       set(value) {
         this.editedGroups = value
@@ -545,17 +560,6 @@ export default {
     filterByRoles(roles) {
       this.wantRoles = roles
     },
-    customFilter(items, search, filter) {
-      items = items.filter(item =>
-        this.wantRoles.length > 0 ? item.roles.some(x => this.wantRoles.includes(x)) : item
-      )
-
-      if (search.trim() === '') return items
-
-      return items.filter(i => (
-        Object.keys(i).some(j => filter(i[j], search))
-      ))
-    },
     toggleUserStatus(item) {
       this.$store.dispatch('users/setUserStatus', [
         item.id,
@@ -573,7 +577,7 @@ export default {
       this.editedItem = Object.assign({}, item)
       this.getUserGroups(item.id)
       this.editedGroups = null
-      this.$refs.form.resetValidation()
+      this.$refs.form?.resetValidation()
       this.dialog = true
     },
     deleteItem(item) {
@@ -583,13 +587,14 @@ export default {
     close() {
       this.dialog = false
       setTimeout(() => {
-        this.$refs.form.resetValidation()
+        this.$refs.form?.resetValidation()
         this.editedItem = Object.assign({}, this.defaultItem)
         this.editedId = null
       }, 300)
     },
-    validate() {
-      if (this.$refs.form.validate()) {
+    async validate() {
+      const { valid } = await this.$refs.form.validate()
+      if (valid) {
         this.$refs.form.resetValidation()
         this.save()
       }
@@ -609,8 +614,9 @@ export default {
           }
         ])
         if (this.editedGroups) {
-          const addedGroups = this.editedGroups.filter(g => !this.userGroups.map(g => g.id).includes(g))
-          const removedGroups = this.userGroups.map(g => g.id).filter(g => !this.editedGroups.includes(g))
+          const currentGroups = this.$store.state.users.groups.map(g => g.id)
+          const addedGroups = this.editedGroups.filter(g => !currentGroups.includes(g))
+          const removedGroups = currentGroups.filter(g => !this.editedGroups.includes(g))
           addedGroups.map(groupId => this.$store.dispatch('groups/addUserToGroup', [groupId, this.editedId]))
           removedGroups.map(groupId => this.$store.dispatch('groups/removeUserFromGroup', [groupId, this.editedId]))
         }
@@ -623,52 +629,19 @@ export default {
 }
 </script>
 
-<style>
-.user-list-toolbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 24px;
+<style scoped>
+/* Vuetify 1.5 dimmed the unselected buttons of a v-btn-toggle */
+.user-list__status .v-btn:not(.v-btn--active) {
+  opacity: 0.4;
 }
 
-.user-list-title {
-  margin-right: auto;
+/* Vuetify 1.5 colour for icons outside buttons */
+.user-list__icon {
+  color: rgba(var(--v-theme-on-surface), 0.54);
 }
 
-.user-list-filters {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex: 1 1 760px;
-  gap: 16px;
-  min-width: 0;
-}
-
-.user-status-filter {
-  flex: 0 0 auto;
-  background: transparent !important;
-}
-
-.user-status-filter .v-btn {
-  height: 48px !important;
-  min-height: 48px !important;
-}
-
-.user-role-filter {
-  flex: 0 1 320px;
-  min-width: 220px;
-}
-
-.user-search-filter {
-  flex: 1 1 360px;
-  min-width: 240px;
-  max-width: 640px;
-}
-
-@media (max-width: 900px) {
-  .user-list-filters {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-  }
+/* chips inside the select fields keep the 32px Vuetify 1.5 size */
+.v-field .v-chip {
+  --v-chip-height: 32px;
 }
 </style>

@@ -3,13 +3,13 @@
 </template>
 
 <script lang="ts">
-import { Options, Vue } from 'vue-property-decorator'
+import { defineComponent } from 'vue'
 import UserReset from '@/components/auth/UserReset.vue'
 
-@Options({
+export default defineComponent({
+  name: 'Reset',
   components: {
     UserReset
   }
 })
-export default class Reset extends Vue {}
 </script>

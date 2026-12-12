@@ -3,13 +3,13 @@
 </template>
 
 <script lang="ts">
-import { Options, Vue } from 'vue-property-decorator'
+import { defineComponent } from 'vue'
 import UserLogin from '@/components/auth/UserLogin.vue'
 
-@Options({
+export default defineComponent({
+  name: 'Login',
   components: {
     UserLogin
   }
 })
-export default class Login extends Vue {}
 </script>

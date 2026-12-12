@@ -1,17 +1,13 @@
 <template>
   <v-app
     id="alerta"
-    :dark="isDark"
+    :theme="isDark ? 'dark' : 'light'"
   >
     <div v-if="!isKiosk">
       <v-navigation-drawer
         v-if="isLoggedIn || !isAuthRequired || isAllowReadonly"
-        :model-value="drawer"
-        :clipped="$vuetify.display.lgAndUp"
+        v-model="drawer"
         disable-resize-watcher
-        fixed
-        app
-        @update:model-value="drawer = $event"
       >
         <v-toolbar
           :color="isDark ? '#616161' : '#eeeeee'"
@@ -43,63 +39,63 @@
         </v-toolbar>
 
         <v-divider />
-        <v-list dense>
-          <template v-for="(item, index) in items">
-            <v-list-tile
+        <v-list
+          density="compact"
+          color="primary"
+          class="nav-list"
+        >
+          <template
+            v-for="(item, index) in items"
+            :key="index"
+          >
+            <v-list-item
               v-if="item.icon && item.show"
-              :key="item.text"
               v-has-perms="item.perms"
               :to="item.path"
+              :prepend-icon="item.icon"
             >
-              <v-list-tile-action>
-                <v-icon>{{ item.icon }}</v-icon>
-              </v-list-tile-action>
-              <v-list-tile-content>
-                <v-list-tile-title>
-                  {{ item.text }}
-                  <v-icon
-                    v-if="item.appendIcon"
-                    small
-                  >
-                    {{ item.appendIcon }}
-                  </v-icon>
-                </v-list-tile-title>
-              </v-list-tile-content>
-            </v-list-tile>
+              <v-list-item-title>
+                {{ item.text }}
+                <v-icon
+                  v-if="item.appendIcon"
+                  size="small"
+                >
+                  {{ item.appendIcon }}
+                </v-icon>
+              </v-list-item-title>
+            </v-list-item>
 
             <v-list-group
               v-else-if="item.queries && item.queries.length > 0"
-              :key="item.text"
-              :prepend-icon="item.model ? item.icon : item['icon-alt']"
-              sub-group
-              no-action
+              :value="item.text"
+              expand-icon="expand_more"
+              collapse-icon="expand_less"
             >
-              <template #activator>
-                <v-list-tile>
-                  <v-list-tile-title>
-                    {{ item.text }}
-                  </v-list-tile-title>
-                </v-list-tile>
+              <template #activator="{ props }">
+                <v-list-item
+                  v-bind="props"
+                  :title="item.text"
+                />
               </template>
-              <v-list-tile
+              <v-list-item
                 v-for="(q, i) in item.queries"
                 :key="i"
+                :title="q.text"
                 @click="submitSearch(q.query)"
               >
-                <v-list-tile-title v-text="q.text" />
-                <v-list-tile-action>
+                <template #append>
                   <v-icon
-                    small
+                    size="small"
                     @click.stop="deleteSearch(q)"
-                    v-text="q.icon"
-                  />
-                </v-list-tile-action>
-              </v-list-tile>
+                  >
+                    {{ q.icon }}
+                  </v-icon>
+                </template>
+              </v-list-item>
             </v-list-group>
 
             <v-divider
               v-else-if="item.divider"
-              :key="index"
             />
           </template>
         </v-list>
@@ -139,34 +135,32 @@
 
         <v-text-field
           v-if="$route.name === 'alerts'"
-          v-model="query"
+          v-model="searchText"
           :flat="!hasFocus"
           :label="$t('Search')"
           prepend-inner-icon="search"
-          solo
+          variant="solo"
+          density="comfortable"
+          single-line
+          hide-details
           clearable
-          height="44"
-          class="pt-2 mr-3 hidden-sm-and-down"
+          clear-icon="clear"
+          class="toolbar-search mr-3 hidden-sm-and-down"
           @focus="hasFocus = true"
           @blur="hasFocus = false"
-          @change="submitSearch"
+          @change="submitSearch(searchText)"
           @click:clear="clearSearch"
         >
           <template #append>
-            <v-tooltip
-              bottom
-            >
+            <v-tooltip location="bottom">
               <template #activator="{ props }">
-                <v-btn
+                <v-icon
                   v-bind="props"
-                  icon
-                  size="small"
-                  variant="text"
                   :aria-label="$t('Save')"
-                  @click.stop="saveSearch"
+                  @click="saveSearch"
                 >
-                  <v-icon>push_pin</v-icon>
-                </v-btn>
+                  push_pin
+                </v-icon>
               </template>
               <span>{{ $t('Save') }}</span>
             </v-tooltip>
@@ -177,7 +171,10 @@
           v-if="$route.name === 'alerts'"
           v-show="isLoggedIn"
         >
-          <v-tooltip bottom>
+          <v-tooltip
+            location="bottom"
+            open-delay="3000"
+          >
             <template #activator="{ props }">
               <v-switch
                 v-bind="props"
@@ -192,12 +189,13 @@
 
         <v-spacer class="hidden-sm-and-down" />
 
-        <v-tooltip bottom>
+        <v-tooltip location="bottom">
           <template #activator="{ props }">
             <v-btn
               v-show="isLoggedIn || !isAuthRequired || isAllowReadonly"
               v-bind="props"
               icon
+              variant="text"
               @click="toggleFullScreen"
             >
               <v-icon>{{ isFullscreen() ? 'fullscreen_exit' : 'fullscreen' }}</v-icon>
@@ -206,12 +204,13 @@
           <span>{{ $t('FullScreen') }}</span>
         </v-tooltip>
 
-        <v-tooltip bottom>
+        <v-tooltip location="bottom">
           <template #activator="{ props }">
             <v-btn
               v-show="isLoggedIn || !isAuthRequired || isAllowReadonly"
               v-bind="props"
               icon
+              variant="text"
               @click="refresh"
             >
               <v-icon>refresh</v-icon>
@@ -224,26 +223,27 @@
           v-if="isLoggedIn"
           v-model="menu"
           :close-on-content-click="false"
-          :nudge-width="200"
-          offset-x
+          min-width="236"
+          location="bottom end"
         >
           <template #activator="{ props }">
             <v-btn
               v-bind="props"
               icon
+              variant="text"
             >
               <v-avatar
-                size="32px"
+                size="32"
+                variant="text"
               >
-                <img
+                <v-img
                   v-if="avatar && !error"
                   :src="avatar"
                   @error="error = true"
-                >
-                <v-icon
-                  v-else
-                  v-text="navbar.signin.icon"
                 />
+                <v-icon v-else>
+                  {{ navbar.signin.icon }}
+                </v-icon>
               </v-avatar>
             </v-btn>
           </template>
@@ -255,13 +255,13 @@
           />
         </v-menu>
 
-        <span class="hidden-xs-only">
+        <span class="hidden-xs">
           <v-btn
             v-show="!isLoggedIn && isSignupEnabled"
             color="primary"
             variant="outlined"
-            rounded="xl"
-            class="auth-button auth-signup-button"
+            rounded="pill"
+            class="mx-2"
             to="/signup"
           >
             {{ $t('SignUp') }}
@@ -270,8 +270,8 @@
             v-show="!isLoggedIn"
             color="primary"
             variant="elevated"
-            rounded="xl"
-            class="auth-button auth-login-button"
+            rounded="pill"
+            class="mx-2"
             to="/login"
           >
             {{ $t('LogIn') }}
@@ -282,6 +282,7 @@
       <v-toolbar
         v-if="selected.length > 0"
         :color="isDark ? '#8e8e8e' : '#bcbcbc'"
+        elevation="4"
         class="mb-1"
       >
         <v-btn
@@ -297,137 +298,144 @@
         </span>
         <v-spacer />
 
-        <span class="subheading">
-          {{ selected.length }}<span class="hidden-sm-and-down"> {{ $t('selected') }}</span>
+        <span class="text-subtitle-1">
+          {{ selected.length }}<span class="hidden-sm-and-down">&nbsp;{{ $t('selected') }}</span>
         </span>
 
         <v-spacer />
 
-        <v-tooltip bottom>
-          <v-btn
-            slot="activator"
-            icon
-            class="btn--plain"
-            @click="toggleWatch()"
-          >
-            <v-icon>
-              visibility
-            </v-icon>
-          </v-btn>
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              icon
+              variant="text"
+              class="btn--plain"
+              @click="toggleWatch()"
+            >
+              <v-icon>visibility</v-icon>
+            </v-btn>
+          </template>
           <span>{{ $t('Watch') }}</span>
         </v-tooltip>
 
-        <v-tooltip bottom>
-          <v-btn
-            slot="activator"
-            icon
-            class="btn--plain"
-            @click="bulkAckAlert()"
-          >
-            <v-icon>
-              check
-            </v-icon>
-          </v-btn>
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              icon
+              variant="text"
+              class="btn--plain"
+              @click="bulkAckAlert()"
+            >
+              <v-icon>check</v-icon>
+            </v-btn>
+          </template>
           <span>{{ $t('Ack') }}</span>
         </v-tooltip>
 
-        <v-tooltip bottom>
-          <v-btn
-            slot="activator"
-            icon
-            class="btn--plain"
-            @click="bulkShelveAlert()"
-          >
-            <v-icon>
-              schedule
-            </v-icon>
-          </v-btn>
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              icon
+              variant="text"
+              class="btn--plain"
+              @click="bulkShelveAlert()"
+            >
+              <v-icon>schedule</v-icon>
+            </v-btn>
+          </template>
           <span>{{ $t('Shelve') }}</span>
         </v-tooltip>
 
-        <v-tooltip bottom>
-          <v-btn
-            slot="activator"
-            icon
-            class="btn--plain"
-            @click="takeBulkAction('close')"
-          >
-            <v-icon>
-              highlight_off
-            </v-icon>
-          </v-btn>
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              icon
+              variant="text"
+              class="btn--plain"
+              @click="takeBulkAction('close')"
+            >
+              <v-icon>highlight_off</v-icon>
+            </v-btn>
+          </template>
           <span>{{ $t('Close') }}</span>
         </v-tooltip>
 
-        <v-tooltip bottom>
-          <v-btn
-            slot="activator"
-            icon
-            class="btn--plain"
-            @click="bulkDeleteAlert()"
-          >
-            <v-icon>
-              delete
-            </v-icon>
-          </v-btn>
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              icon
+              variant="text"
+              class="btn--plain"
+              @click="bulkDeleteAlert()"
+            >
+              <v-icon>delete</v-icon>
+            </v-btn>
+          </template>
           <span>{{ $t('Delete') }}</span>
         </v-tooltip>
 
-        <v-menu
-          bottom
-          left
-        >
-          <v-btn
-            slot="activator"
-            flat
-            icon
-            small
-            class="btn--plain px-1 mx-0"
-          >
-            <v-icon small>
-              more_vert
-            </v-icon>
-          </v-btn>
+        <v-menu location="bottom end">
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              icon
+              variant="text"
+              size="small"
+              class="btn--plain px-1 mx-0"
+            >
+              <v-icon size="small">
+                more_vert
+              </v-icon>
+            </v-btn>
+          </template>
 
-          <v-list
-            subheader
-          >
-            <v-subheader>Actions</v-subheader>
+          <v-list>
+            <v-list-subheader>Actions</v-list-subheader>
             <v-divider />
-            <v-list-tile
+            <v-list-item
               v-for="(action, i) in actions"
               :key="i"
               @click="takeBulkAction(action)"
             >
-              <v-list-tile-title>{{ action | splitCaps }}</v-list-tile-title>
-            </v-list-tile>
+              <v-list-item-title>{{ $filters.splitCaps(action) }}</v-list-item-title>
+            </v-list-item>
           </v-list>
         </v-menu>
 
         <v-spacer />
 
-        <v-tooltip bottom>
-          <v-btn
-            v-show="isLoggedIn || !isAuthRequired || isAllowReadonly"
-            slot="activator"
-            icon
-            @click="toggleFullScreen"
-          >
-            <v-icon>{{ isFullscreen() ? 'fullscreen_exit' : 'fullscreen' }}</v-icon>
-          </v-btn>
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <v-btn
+              v-show="isLoggedIn || !isAuthRequired || isAllowReadonly"
+              v-bind="props"
+              icon
+              variant="text"
+              @click="toggleFullScreen"
+            >
+              <v-icon>{{ isFullscreen() ? 'fullscreen_exit' : 'fullscreen' }}</v-icon>
+            </v-btn>
+          </template>
           <span>{{ $t('FullScreen') }}</span>
         </v-tooltip>
 
-        <v-tooltip bottom>
-          <v-btn
-            v-show="isLoggedIn || !isAuthRequired || isAllowReadonly"
-            slot="activator"
-            icon
-          >
-            <v-icon @click="refresh">
-              refresh
-            </v-icon>
-          </v-btn>
+        <v-tooltip location="bottom">
+          <template #activator="{ props }">
+            <v-btn
+              v-show="isLoggedIn || !isAuthRequired || isAllowReadonly"
+              v-bind="props"
+              icon
+              variant="text"
+              @click="refresh"
+            >
+              <v-icon>refresh</v-icon>
+            </v-btn>
+          </template>
           <span>{{ $t('Refresh') }}</span>
         </v-tooltip>
 
@@ -435,27 +443,30 @@
           v-if="isLoggedIn"
           v-model="menu"
           :close-on-content-click="false"
-          :nudge-width="200"
-          offset-x
+          min-width="236"
+          location="bottom end"
         >
-          <v-btn
-            slot="activator"
-            icon
-          >
-            <v-avatar
-              size="32px"
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              icon
+              variant="text"
             >
-              <img
-                v-if="avatar && !error"
-                :src="avatar"
-                @error="error = true"
+              <v-avatar
+                size="32"
+                variant="text"
               >
-              <v-icon
-                v-else
-                v-text="navbar.signin.icon"
-              />
-            </v-avatar>
-          </v-btn>
+                <v-img
+                  v-if="avatar && !error"
+                  :src="avatar"
+                  @error="error = true"
+                />
+                <v-icon v-else>
+                  {{ navbar.signin.icon }}
+                </v-icon>
+              </v-avatar>
+            </v-btn>
+          </template>
 
           <profile-me
             v-if="profile"
@@ -464,20 +475,22 @@
           />
         </v-menu>
 
-        <span class="hidden-xs-only">
+        <span class="hidden-xs">
           <v-btn
             v-show="!isLoggedIn && isSignupEnabled"
-            round
-            outline
             color="primary"
+            variant="outlined"
+            rounded="pill"
+            class="mx-2"
             disabled
           >
             {{ $t('SignUp') }}
           </v-btn>
           <v-btn
             v-show="!isLoggedIn"
-            round
             color="primary"
+            rounded="pill"
+            class="mx-2"
             disabled
           >
             {{ $t('LogIn') }}
@@ -486,19 +499,19 @@
       </v-toolbar>
     </div>
 
-    <v-content>
+    <v-main>
       <banner />
       <router-view />
       <snackbar />
-    </v-content>
+    </v-main>
 
     <div v-if="!isKiosk">
       <span class="hidden-sm-and-up">
         <v-btn
           v-show="!isLoggedIn && isSignupEnabled"
           block
-          round
-          outline
+          rounded="pill"
+          variant="outlined"
           color="primary"
           to="/signup"
           :disabled="selected.length > 0"
@@ -508,7 +521,7 @@
         <v-btn
           v-show="!isLoggedIn"
           block
-          round
+          rounded="pill"
           color="primary"
           to="/login"
           :disabled="selected.length > 0"
@@ -537,6 +550,7 @@ export default {
   props: [],
   data: () => ({
     hasFocus: false,
+    searchText: null,
     menu: false,
     message: false,
     hints: true,
@@ -680,15 +694,10 @@ export default {
     profile() {
       return this.$store.state.auth.payload || {}
     },
-    query: {
-      get() {
-        return this.$store.state.alerts.query
-          ? this.$store.state.alerts.query.q
-          : null
-      },
-      set(value) {
-        // FIXME: offer query suggestions to user here, in future
-      }
+    query() {
+      return this.$store.state.alerts.query
+        ? this.$store.state.alerts.query.q
+        : null
     },
     queries() {
       return this.$store.getters.getUserQueries.map(query => (
@@ -721,6 +730,12 @@ export default {
     }
   },
   watch: {
+    query: {
+      handler(val) {
+        this.searchText = val
+      },
+      immediate: true
+    },
     isKiosk(val) {
       if (val) {
         this.toggleFullScreen()
@@ -746,7 +761,7 @@ export default {
       this.refresh()
     },
     clearSearch() {
-      this.query = null
+      this.searchText = null
       this.$store.dispatch('alerts/updateQuery', {})
       this.$router.push({
         query: { ...this.$router.query, q: undefined },
@@ -758,10 +773,10 @@ export default {
       this.$store.dispatch('alerts/updateSelected', [])
     },
     saveSearch() {
-      if (this.query) {
+      if (this.searchText) {
         this.$store.dispatch('addUserQuery', {
-          text: this.query,
-          q: this.query
+          text: this.searchText,
+          q: this.searchText
         })
       }
     },
@@ -866,65 +881,19 @@ export default {
 .logo {
   font-family: "Sonsie One", cursive;
   font-size: 26px;
+  letter-spacing: normal;
 }
 
-.auth-button {
-  min-width: 100px !important;
-  height: 38px !important;
-  margin-left: 14px;
-  padding: 0 22px !important;
+/* Vuetify 1.5 gave the solo field a wide intrinsic basis next to the spacers */
+.toolbar-search {
+  flex: 1 1 270px;
+}
+
+/* Vuetify 1.5 marked the current page with primary text only, no background */
+.nav-list .v-list-item--active > .v-list-item__overlay {
+  opacity: 0;
+}
+.nav-list .v-list-item-title .v-icon {
   font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-}
-
-.auth-login-button {
-  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2),
-    0 6px 10px 0 rgba(0, 0, 0, 0.14) !important;
-}
-
-.v-navigation-drawer .legacy-list-tile {
-  min-height: 46px !important;
-  padding: 0 14px !important;
-  font-size: 14px;
-}
-
-.v-navigation-drawer .legacy-list-tile .v-list-item__content {
-  display: grid !important;
-  grid-template-columns: 40px minmax(0, 1fr);
-  align-items: center;
-  padding: 0 !important;
-}
-
-.v-navigation-drawer .legacy-list-tile__action {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  color: #757575;
-}
-
-.v-navigation-drawer .legacy-list-tile__content {
-  min-width: 0;
-  line-height: 1.25;
-}
-
-.v-navigation-drawer .legacy-list-tile .v-icon {
-  font-size: 22px !important;
-}
-
-.v-navigation-drawer .legacy-list-tile.v-list-item--active .legacy-list-tile__action {
-  color: rgb(var(--v-theme-primary));
-}
-
-.btn--plain {
-  padding: 0;
-  opacity: 0.6;
-}
-.btn--plain:before {
-  background-color: transparent !important;
-  transition: none !important;
-}
-.btn--plain:hover {
-  opacity: 1;
 }
 </style>

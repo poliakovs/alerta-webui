@@ -8,9 +8,6 @@ jest.mock('@/services/api/user.service', () => ({
   }
 }))
 
-jest.mock('vue-object-merge', () => {
-  return (state: any, prefs: any) => Object.assign(state, prefs)
-})
 
 jest.mock('@/plugins/i18n', () => ({
   default: {locale: 'en', t: (key: string) => key},

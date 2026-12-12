@@ -5,13 +5,13 @@
 </template>
 
 <script lang="ts">
-import { Options, Vue } from 'vue-property-decorator'
+import { defineComponent } from 'vue'
 import ApiKeyList from '@/components/ApiKeyList.vue'
 
-@Options({
+export default defineComponent({
+  name: 'ApiKeys',
   components: {
     ApiKeyList
   }
 })
-export default class ApiKeys extends Vue {}
 </script>

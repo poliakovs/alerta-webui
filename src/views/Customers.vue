@@ -5,13 +5,13 @@
 </template>
 
 <script lang="ts">
-import { Options, Vue } from 'vue-property-decorator'
+import { defineComponent } from 'vue'
 import CustomerList from '@/components/CustomerList.vue'
 
-@Options({
+export default defineComponent({
+  name: 'Customers',
   components: {
     CustomerList
   }
 })
-export default class Customers extends Vue {}
 </script>

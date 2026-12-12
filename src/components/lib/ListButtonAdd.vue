@@ -4,12 +4,11 @@
       key="add"
       v-has-perms="perms"
       color="accent"
-      fab
-      fixed
-      bottom
-      right
+      icon
+      size="56"
+      elevation="6"
+      class="fab-add"
       @click="addToList"
-      class="mb-5"
     >
       <v-icon color="white">
         add
@@ -26,6 +25,7 @@ export default {
       required: true
     }
   },
+  emits: ['add-to-list'],
   methods: {
     addToList() {
       this.$emit('add-to-list')
@@ -34,8 +34,4 @@ export default {
 }
 </script>
 
-<style>
-.v-icon {
-  display: inline-flex !important;
-}
-</style>
+<style></style>

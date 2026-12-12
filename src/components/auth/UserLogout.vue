@@ -1,30 +1,25 @@
 <template>
-  <v-container
-    grid-list-sm
-    fill-height
-  >
-    <v-layout
-      align-center
-      row
-      wrap
+  <v-container class="fill-height pa-6">
+    <v-row
+      align="center"
+      class="fill-height"
+      no-gutters
     >
-      <v-flex
-        xs12
-        sm8
-        offset-xs0
-        offset-sm2
+      <v-col
+        cols="12"
+        sm="8"
+        offset-sm="2"
       >
-        <p class="text-xs-center headline font-weight-medium">
+        <p class="text-center text-h5 font-weight-medium mb-4">
           {{ $t('LoggedOut') }}
         </p>
-      </v-flex>
-      <v-flex
-        xs12
-        sm8
-        offset-xs0
-        offset-sm2
+      </v-col>
+      <v-col
+        cols="12"
+        sm="8"
+        offset-sm="2"
       />
-    </v-layout>
+    </v-row>
   </v-container>
 </template>
 

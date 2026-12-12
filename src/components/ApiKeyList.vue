@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="api-key-list">
     <v-dialog
       v-model="dialog"
       max-width="500px"
@@ -7,102 +7,93 @@
       <v-form ref="form">
         <v-card>
           <v-card-title>
-            <span class="headline">
+            <span class="text-h5">
               {{ formTitle }}
             </span>
           </v-card-title>
 
           <v-card-text>
-            <v-container grid-list-md>
-              <v-layout wrap>
-                <v-flex
-                  xs12
-                >
+            <v-container>
+              <v-row dense>
+                <v-col cols="12">
                   <v-tooltip
-                    :key="copyIconText"
-                    right
+                    v-if="editedItem.key"
+                    location="end"
                   >
                     <template #activator="{ props }">
                       <v-text-field
-                        v-if="editedItem.key"
                         v-bind="props"
                         v-model="editedItem.key"
                         :label="$t('APIKey')"
                         readonly
                         monospace
-                        append-icon="content_copy"
-                        @click:append="clipboardCopy(editedItem.key)"
+                        append-inner-icon="content_copy"
+                        @click:append-inner="clipboardCopy(editedItem.key)"
                       />
                     </template>
                     <span>{{ copyIconText }}</span>
                   </v-tooltip>
-                </v-flex>
-                <v-flex
+                </v-col>
+                <v-col
                   v-if="!isAdmin"
-                  xs12
+                  cols="12"
                 >
                   <v-text-field
                     v-model="editedItem.user"
                     :label="$t('User')"
                     readonly
                   />
-                </v-flex>
-                <v-flex
+                </v-col>
+                <v-col
                   v-if="isAdmin"
-                  xs12
+                  cols="12"
                 >
                   <v-select
                     v-model="editedItem.user"
                     :items="users"
                     :label="$t('User')"
                   />
-                </v-flex>
-                <v-flex
+                </v-col>
+                <v-col
                   v-if="$config.customer_views"
-                  xs12
+                  cols="12"
                 >
                   <v-select
                     v-model="editedItem.customer"
                     :items="allowedCustomers"
                     :label="$t('Customer')"
                   />
-                </v-flex>
-                <v-flex
-                  xs12
-                >
+                </v-col>
+                <v-col cols="12">
                   <v-autocomplete
-                    v-model="editedItem.scopes"
+                    :model-value="editedItem.scopes"
                     :items="allowedScopes"
                     :label="$t('Scopes')"
+                    variant="solo"
                     chips
                     clearable
-                    solo
                     multiple
+                    @update:model-value="editedItem.scopes = $event || []"
                   >
-                    <template
-                      #selection="data"
-                    >
+                    <template #chip="{ props, item }">
                       <v-chip
-                        :selected="data.selected"
-                        close
+                        v-bind="props"
+                        size="default"
+                        closable
                       >
-                        <strong>{{ data.item }}</strong>&nbsp;
+                        <strong>{{ item.raw }}</strong>&nbsp;
                         <span>({{ $t('scope') }})</span>
                       </v-chip>
                     </template>
                   </v-autocomplete>
-                </v-flex>
-                <v-flex
-                  xs12
-                >
+                </v-col>
+                <v-col cols="12">
                   <v-menu
                     v-model="menu"
                     :close-on-content-click="false"
-                    :nudge-right="40"
-                    lazy
+                    location="bottom start"
+                    :offset="[0, -40]"
                     transition="scale-transition"
-                    offset-y
-                    full-width
                     min-width="290px"
                   >
                     <template #activator="{ props }">
@@ -115,36 +106,37 @@
                       />
                     </template>
                     <v-date-picker
-                      v-model="pickerDate"
+                      v-model="pickerDateValue"
                       :min="new Date().toISOString().slice(0, 10)"
-                      @input="menu = false"
+                      :title="pickerDate ? pickerDate.slice(0, 4) : ''"
+                      header-color="primary"
+                      color="accent"
+                      control-variant="modal"
                     />
                   </v-menu>
-                </v-flex>
-                <v-flex
-                  xs12
-                >
+                </v-col>
+                <v-col cols="12">
                   <v-text-field
                     v-model.trim="editedItem.text"
                     label="Comment"
                   />
-                </v-flex>
-              </v-layout>
+                </v-col>
+              </v-row>
             </v-container>
           </v-card-text>
 
           <v-card-actions>
             <v-spacer />
             <v-btn
-              color="blue darken-1"
-              flat
+              color="blue-darken-1"
+              variant="text"
               @click="close"
             >
               {{ $t('Cancel') }}
             </v-btn>
             <v-btn
-              color="blue darken-1"
-              flat
+              color="blue-darken-1"
+              variant="text"
               @click="save"
             >
               {{ $t('Save') }}
@@ -155,36 +147,45 @@
     </v-dialog>
 
     <v-card>
-      <v-card-title class="api-key-toolbar">
-        <span class="title">{{ $t('APIKeys') }}</span>
+      <v-card-title class="text-h6">
+        {{ $t('APIKeys') }}
+        <v-spacer />
         <v-btn-toggle
           v-model="status"
-          class="key-status-toggle transparent"
+          class="status-toggle"
+          density="compact"
+          rounded="sm"
+          variant="text"
+          :elevation="status && status.length ? 2 : 0"
           multiple
         >
-          <v-btn
-            value="active"
-            icon
-            variant="text"
-            :title="$t('Active')"
-            :aria-label="$t('Active')"
-          >
-            <v-icon>check_circle</v-icon>
-          </v-btn>
-          <v-btn
-            value="expired"
-            icon
-            variant="text"
-            :title="$t('Expired')"
-            :aria-label="$t('Expired')"
-          >
-            <v-icon>error_outline</v-icon>
-          </v-btn>
+          <v-tooltip location="bottom">
+            <template #activator="{ props }">
+              <v-btn
+                v-bind="props"
+                value="active"
+              >
+                <v-icon>check_circle</v-icon>
+              </v-btn>
+            </template>
+            <span>{{ $t('Active') }}</span>
+          </v-tooltip>
+          <v-tooltip location="bottom">
+            <template #activator="{ props }">
+              <v-btn
+                v-bind="props"
+                value="expired"
+              >
+                <v-icon>error_outline</v-icon>
+              </v-btn>
+            </template>
+            <span>{{ $t('Expired') }}</span>
+          </v-tooltip>
         </v-btn-toggle>
+        <v-spacer />
         <v-text-field
           v-model="search"
-          class="api-key-search"
-          append-icon="search"
+          append-inner-icon="search"
           :label="$t('Search')"
           single-line
           hide-details
@@ -192,162 +193,159 @@
       </v-card-title>
 
       <v-data-table
+        v-model:page="page"
+        v-model:items-per-page="itemsPerPage"
+        v-model:sort-by="sortBy"
         :headers="computedHeaders"
         :items="keys"
-        :rows-per-page-items="rowsPerPageItems"
-        :pagination.sync="pagination"
-        class="api-key-table px-2"
+        :items-per-page-options="rowsPerPageItems"
+        class="px-2"
         :search="search"
         :loading="isLoading"
         must-sort
-        sort-icon="arrow_drop_down"
       >
-        <template
-          #items="props"
-        >
-          <td
-            class="text-no-wrap"
-            monospace
-          >
-            {{ props.item.key }}
-            <v-tooltip
-              :key="copyIconText"
-              top
+        <template #item="{ item }">
+          <tr>
+            <td
+              class="text-no-wrap"
+              monospace
             >
-              <template #activator="{ props: tooltipProps }">
-                <v-icon
-                  v-bind="tooltipProps"
-                  :value="props.item.key"
-                  style="font-size: 16px;"
-                  @click="clipboardCopy(props.item.key)"
-                >
-                  content_copy
-                </v-icon>
-              </template>
-              <span>{{ copyIconText }}</span>
-            </v-tooltip>
-          </td>
-          <td>
-            <v-tooltip
-              v-if="!isExpired(props.item.expireTime)"
-              top
-            >
-              <template #activator="{ props: tooltipProps }">
-                <v-icon
-                  v-bind="tooltipProps"
-                  color="primary"
-                  small
-                >
-                  check_circle
-                </v-icon>
-              </template>
-              <span>{{ $t('Active') }}</span>
-            </v-tooltip>
-            <v-tooltip
-              v-if="isExpired(props.item.expireTime)"
-              top
-            >
-              <template #activator="{ props: tooltipProps }">
-                <v-icon
-                  v-bind="tooltipProps"
-                  color="error"
-                  small
-                >
-                  error_outline
-                </v-icon>
-              </template>
-              <span>{{ $t('Expired') }}</span>
-            </v-tooltip>
-          </td>
-          <td>{{ props.item.user }}</td>
-          <td>
-            <v-chip
-              v-for="scope in props.item.scopes"
-              :key="scope"
-              small
-            >
-              <strong>{{ scope }}</strong>&nbsp;
-              <span>({{ $t('scope') }})</span>
-            </v-chip>
-          </td>
-          <td>{{ props.item.text }}</td>
-          <td>
-            <date-time
-              :value="props.item.expireTime"
-              format="mediumDate"
-            />
-          </td>
-          <td
-            class="text-xs-center"
-          >
-            {{ props.item.count }}
-          </td>
-          <td>{{ props.item.lastUsedTime | timeago }}</td>
-          <td
-            v-if="$config.customer_views"
-          >
-            {{ props.item.customer }}
-          </td>
-          <td class="text-no-wrap">
-            <v-btn
-              v-has-perms.disable="'write:keys'"
-              icon
-              class="btn--plain mr-0"
-              @click="editItem(props.item)"
-            >
-              <v-icon
-                small
-                color="grey darken-3"
+              {{ item.key }}
+              <v-tooltip location="top">
+                <template #activator="{ props }">
+                  <v-icon
+                    v-bind="props"
+                    size="small"
+                    class="copy-icon"
+                    @click="clipboardCopy(item.key)"
+                  >
+                    content_copy
+                  </v-icon>
+                </template>
+                <span>{{ copyIconText }}</span>
+              </v-tooltip>
+            </td>
+            <td>
+              <v-tooltip
+                v-if="!isExpired(item.expireTime)"
+                location="top"
               >
-                edit
-              </v-icon>
-            </v-btn>
-            <v-btn
-              v-has-perms.disable="'admin:keys'"
-              icon
-              class="btn--plain mx-0"
-              @click="deleteItem(props.item)"
-            >
-              <v-icon
-                small
-                color="grey darken-3"
+                <template #activator="{ props }">
+                  <v-icon
+                    v-bind="props"
+                    color="primary"
+                    size="small"
+                  >
+                    check_circle
+                  </v-icon>
+                </template>
+                <span>{{ $t('Active') }}</span>
+              </v-tooltip>
+              <v-tooltip
+                v-if="isExpired(item.expireTime)"
+                location="top"
               >
-                delete
-              </v-icon>
-            </v-btn>
-            <v-btn
-              v-has-perms.disable="'admin:keys'"
-              :href="`data:text/plain;base64,${toData(props.item)}`"
-              :download="`key_${props.item.id}.json`"
-              icon
-              class="btn--plain mx-0"
-            >
-              <v-icon
-                small
-                color="grey darken-3"
+                <template #activator="{ props }">
+                  <v-icon
+                    v-bind="props"
+                    color="error"
+                    size="small"
+                  >
+                    error_outline
+                  </v-icon>
+                </template>
+                <span>{{ $t('Expired') }}</span>
+              </v-tooltip>
+            </td>
+            <td>{{ item.user }}</td>
+            <td>
+              <v-chip
+                v-for="scope in item.scopes"
+                :key="scope"
+                size="small"
               >
-                get_app
-              </v-icon>
-            </v-btn>
-          </td>
+                <strong>{{ scope }}</strong>&nbsp;
+                <span>({{ $t('scope') }})</span>
+              </v-chip>
+            </td>
+            <td>{{ item.text }}</td>
+            <td>
+              <date-time
+                :value="item.expireTime"
+                format="mediumDate"
+              />
+            </td>
+            <td
+              class="text-center"
+            >
+              {{ item.count }}
+            </td>
+            <td>{{ $filters.timeago(item.lastUsedTime) }}</td>
+            <td
+              v-if="$config.customer_views"
+            >
+              {{ item.customer }}
+            </td>
+            <td class="text-no-wrap">
+              <v-btn
+                v-has-perms.disable="'write:keys'"
+                icon
+                variant="text"
+                class="btn--plain mr-0"
+                @click="editItem(item)"
+              >
+                <v-icon
+                  size="small"
+                  color="grey-darken-3"
+                >
+                  edit
+                </v-icon>
+              </v-btn>
+              <v-btn
+                v-has-perms.disable="'admin:keys'"
+                icon
+                variant="text"
+                class="btn--plain mx-0"
+                @click="deleteItem(item)"
+              >
+                <v-icon
+                  size="small"
+                  color="grey-darken-3"
+                >
+                  delete
+                </v-icon>
+              </v-btn>
+              <v-btn
+                v-has-perms.disable="'admin:keys'"
+                :href="`data:text/plain;base64,${toData(item)}`"
+                :download="`key_${item.id}.json`"
+                icon
+                variant="text"
+                class="btn--plain mx-0"
+              >
+                <v-icon
+                  size="small"
+                  color="grey-darken-3"
+                >
+                  get_app
+                </v-icon>
+              </v-btn>
+            </td>
+          </tr>
         </template>
-        <template slot="no-data">
+        <template #no-data>
           <v-alert
-            :value="true"
             color="error"
             icon="warning"
           >
-            {{ $t('NoDisplay') }}
+            <template v-if="search">
+              {{ $t('SearchNoResult1') }} "{{ search }}" {{ $t('SearchNoResult2') }}
+            </template>
+            <template v-else>
+              {{ $t('NoDisplay') }}
+            </template>
           </v-alert>
         </template>
-        <v-alert
-          slot="no-results"
-          :value="true"
-          color="error"
-          icon="warning"
-        >
-          {{ $t('SearchNoResult1') }} "{{ search }}" {{ $t('SearchNoResult2') }}
-        </v-alert>
       </v-data-table>
     </v-card>
 
@@ -359,8 +357,8 @@
 </template>
 
 <script>
-import DateTime from './lib/DateTime'
-import ListButtonAdd from './lib/ListButtonAdd'
+import DateTime from './lib/DateTime.vue'
+import ListButtonAdd from './lib/ListButtonAdd.vue'
 import utils from '@/common/utils'
 import moment from 'moment'
 import i18n from '@/plugins/i18n'
@@ -371,27 +369,25 @@ export default {
     ListButtonAdd
   },
   data: vm => ({
-    descending: true,
     page: 1,
-    rowsPerPageItems: [10, 20, 30, 40, 50],
-    pagination: {
-      sortBy: 'lastUsedTime',
-      rowsPerPage: 20
-    },
+    itemsPerPage: 20,
+    sortBy: [{ key: 'lastUsedTime', order: 'asc' }],
+    rowsPerPageItems: [10, 20, 30, 40, 50, 100, { value: -1, title: 'All' }],
     status: ['active', 'expired'],
     search: '',
     dialog: false,
     headers: [
-      { text: i18n.t('APIKey'), value: 'key', sortable: false },
-      { text: '', value: 'expireTime' },
-      { text: i18n.t('User'), value: 'user' },
-      { text: i18n.t('Scopes'), value: 'scopes' },
-      { text: i18n.t('Description'), value: 'text' },
-      { text: i18n.t('Expires'), value: 'expireTime' },
-      { text: i18n.t('Count'), value: 'count' },
-      { text: i18n.t('LastUsed'), value: 'lastUsedTime' },
-      { text: i18n.t('Customer'), value: 'customer' },
-      { text: i18n.t('Actions'), value: 'name', sortable: false }
+      { title: i18n.t('APIKey'), key: 'key', sortable: false },
+      // second column on the same field: the active/expired icon
+      { title: '', key: 'status', value: 'expireTime' },
+      { title: i18n.t('User'), key: 'user' },
+      { title: i18n.t('Scopes'), key: 'scopes' },
+      { title: i18n.t('Description'), key: 'text' },
+      { title: i18n.t('Expires'), key: 'expireTime' },
+      { title: i18n.t('Count'), key: 'count' },
+      { title: i18n.t('LastUsed'), key: 'lastUsedTime' },
+      { title: i18n.t('Customer'), key: 'customer' },
+      { title: i18n.t('Actions'), key: 'actions', sortable: false }
     ],
     editedId: null,
     editedItem: {
@@ -415,7 +411,7 @@ export default {
   }),
   computed: {
     computedHeaders() {
-      return this.headers.filter(h => !this.$config.customer_views ? h.value != 'customer' : true)
+      return this.headers.filter(h => !this.$config.customer_views ? h.key != 'customer' : true)
     },
     keys() {
       return this.$store.state.keys.keys.filter(k => !this.status || this.status.includes(this.statusFromExpireTime(k)))
@@ -440,6 +436,16 @@ export default {
     },
     formTitle() {
       return !this.editedId ? i18n.t('NewApiKey') : i18n.t('EditApiKey')
+    },
+    // v-date-picker works with Date objects; the form keeps 'YYYY-MM-DD'
+    pickerDateValue: {
+      get() {
+        return this.pickerDate ? moment(this.pickerDate, 'YYYY-MM-DD').toDate() : null
+      },
+      set(value) {
+        this.pickerDate = value ? moment(value).format('YYYY-MM-DD') : null
+        this.menu = false
+      }
     },
     refresh() {
       return this.$store.state.refresh
@@ -549,41 +555,38 @@ export default {
 </script>
 
 <style>
-.api-key-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-}
-
-.key-status-toggle {
-  flex: 0 0 auto;
-}
-
-.key-status-toggle .v-btn {
-  width: 40px !important;
-  height: 40px !important;
-  min-width: 40px !important;
-  background: transparent !important;
-}
-
-.api-key-search {
-  flex: 1 1 280px;
-  min-width: 220px;
-}
-
-.api-key-table .v-table__wrapper {
-  overflow-x: auto;
-}
-
-.api-key-table table {
-  width: max-content;
-  min-width: 100%;
-}
-
 input[monospace],
 td[monospace] {
   font-family: SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier,
     monospace;
+}
+
+/* Vuetify 1.5 icons without a colour were rgba(0, 0, 0, 0.54) */
+.api-key-list .copy-icon {
+  color: rgba(var(--v-theme-on-surface), 0.54);
+}
+
+/* the 1.5 search field started from the input's intrinsic width before growing */
+.api-key-list .v-card-title > .v-text-field {
+  flex-basis: 194px;
+}
+
+/* Vuetify 1.5 button toggle: 36px high, 40px buttons, faded when off */
+.api-key-list .status-toggle .v-btn {
+  min-width: 0;
+  padding: 0 8px;
+  opacity: 0.4;
+}
+
+.api-key-list .status-toggle .v-btn.v-btn--active {
+  opacity: 1;
+}
+
+.api-key-list .status-toggle .v-btn:not(:last-child) {
+  border-inline-end: 1px solid transparent;
+}
+
+.api-key-list .status-toggle .v-btn.v-btn--active:not(:last-child) {
+  border-inline-end-color: rgba(0, 0, 0, 0.26);
 }
 </style>

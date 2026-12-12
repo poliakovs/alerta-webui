@@ -12,21 +12,23 @@
       <v-form ref="form">
         <v-card>
           <v-card-title class="justify-center">
-            <span class="title">
+            <span class="text-h6">
               {{ $t('ChooseDisplayDensity') }}
             </span>
           </v-card-title>
           <v-card-actions class="justify-center">
             <v-btn
               value="comfortable"
-              :class="{ primary: displayDensity == 'comfortable' }"
+              variant="elevated"
+              :color="displayDensity == 'comfortable' ? 'primary' : undefined"
               @click="displayDensity = 'comfortable'"
             >
               {{ $t('Comfortable') }}
             </v-btn>
             <v-btn
               value="compact"
-              :class="{ primary: displayDensity == 'compact' }"
+              variant="elevated"
+              :color="displayDensity == 'compact' ? 'primary' : undefined"
               @click="displayDensity = 'compact'"
             >
               {{ $t('Compact') }}
@@ -35,8 +37,8 @@
           <v-card-actions>
             <v-spacer />
             <v-btn
-              color="blue darken-1"
-              flat
+              color="blue-darken-1"
+              variant="text"
               @click="ok"
             >
               {{ $t('OK') }}
@@ -51,20 +53,20 @@
         v-if="showPanel"
         class="px-1"
       >
-        <v-layout wrap>
-          <v-flex
+        <v-row no-gutters>
+          <v-col
             v-for="(indicator, index) in indicators"
             :key="index"
-            xs12
-            sm6
-            md3
+            cols="12"
+            sm="6"
+            md="3"
           >
             <alert-indicator
               :title="indicator.text"
               :query="indicator.query"
             />
-          </v-flex>
-        </v-layout>
+          </v-col>
+        </v-row>
         <v-divider />
       </div>
     </v-expand-transition>
@@ -84,58 +86,55 @@
       </v-tab>
       <v-spacer />
       <v-btn
-        flat
+        variant="text"
         icon
+        class="tab-bar-btn"
         :class="{ 'filter-active': isActive }"
         @click="sidesheet = !sidesheet"
       >
         <v-icon>filter_list</v-icon>
       </v-btn>
 
-      <v-menu
-        bottom
-        left
-        :min-width="220"
-      >
+      <v-menu location="bottom end">
         <template #activator="{ props }">
           <v-btn
             v-bind="props"
-            flat
+            variant="text"
             icon
+            class="tab-bar-btn"
           >
             <v-icon>more_vert</v-icon>
           </v-btn>
         </template>
 
-        <v-list class="alerts-overflow-menu">
-          <v-list-tile
+        <v-list>
+          <v-list-item
             :disabled="!indicators.length"
             @click="showPanel = !showPanel"
           >
-            <v-list-tile-title>
-              {{ showPanel ? $t('Hide') : $t('Show') }} {{ $t('Panel') }}
-            </v-list-tile-title>
-          </v-list-tile>
-          <v-list-tile
+            {{ showPanel ? $t('Hide') : $t('Show') }} {{ $t('Panel') }}
+          </v-list-item>
+          <v-list-item
             @click="densityDialog = true"
           >
             {{ $t('DisplayDensity') }}
-          </v-list-tile>
-          <v-list-tile
+          </v-list-item>
+          <v-list-item
             @click="toCsv(alertsByEnvironment)"
           >
             {{ $t('DownloadAsCsv') }}
-          </v-list-tile>
+          </v-list-item>
         </v-list>
       </v-menu>
 
       <span class="pr-2" />
     </v-tabs>
 
-    <v-tabs-items
+    <v-tabs-window
       v-model="currentTab"
+      class="px-1"
     >
-      <v-tab-item
+      <v-tabs-window-item
         v-for="env in environments"
         :key="env"
         :value="'tab-' + env"
@@ -149,15 +148,15 @@
             @set-alert="setAlert"
           />
         </keep-alive>
-      </v-tab-item>
-    </v-tabs-items>
+      </v-tabs-window-item>
+    </v-tabs-window>
 
     <alert-list-filter
-      :model-value="sidesheet"
-      @update:model-value="sidesheet = $event"
+      v-model="sidesheet"
     />
   </div>
 </template>
+
 
 <script>
 import AlertList from '@/components/AlertList.vue'
@@ -339,7 +338,7 @@ export default {
     this.cancelTimer()
     this.refreshAlerts()
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.cancelTimer()
   },
   methods: {
@@ -436,38 +435,34 @@ export default {
 }
 </script>
 
+
 <style>
-.alerts-overflow-menu {
-  min-width: 220px;
+/* containing block for the absolute filter drawer (AlertListFilter) */
+.alerts {
+  position: relative;
 }
 
-.alerts-overflow-menu .v-list-item {
-  white-space: nowrap;
+/* Vuetify 1.5 gave these buttons a 6px 8px margin */
+.alerts > .v-tabs .tab-bar-btn {
+  align-self: center;
+  margin: 6px 8px;
 }
 
-.alerts > .v-tabs .v-tab {
-  min-height: 48px;
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: 0.015em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+/* Vuetify 1.5 dimmed the tabs that are not selected */
+.alerts > .v-tabs .v-tab:not(.v-tab--selected) {
+  opacity: 0.7;
 }
 
-.alerts > .v-tabs .v-tab--selected {
-  color: rgba(var(--v-theme-on-surface), 0.87);
-}
-
-.alerts > .v-tabs .v-tab__slider {
-  color: #ffa726;
-  background-color: #ffa726;
-}
-
-.filter-active::after {
+/* the dot replaces the v-btn focus ring, which also uses ::after */
+.alerts .v-btn.filter-active::after {
   background-color: rgb(255, 82, 82);
+  border: none;
   border-radius: 50%;
   box-sizing: border-box;
   content: " ";
   height: 8px;
+  left: auto;
+  opacity: 1;
   position: absolute;
   right: 7px;
   top: 9px;

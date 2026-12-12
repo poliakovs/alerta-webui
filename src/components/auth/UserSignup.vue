@@ -1,20 +1,16 @@
 <template>
-  <v-container
-    grid-list-sm
-    fill-height
-  >
-    <v-layout
-      align-center
-      row
-      wrap
+  <v-container class="fill-height pa-6">
+    <v-row
+      align="center"
+      class="fill-height"
+      no-gutters
     >
-      <v-flex
-        xs12
-        sm8
-        offset-xs0
-        offset-sm2
+      <v-col
+        cols="12"
+        sm="8"
+        offset-sm="2"
       >
-        <p class="text-xs-center headline font-weight-medium">
+        <p class="text-center text-h5 font-weight-medium mb-4">
           <span v-show="signupEnabled">
             {{ $t('CreateAlertaAccount') }}
           </span>
@@ -31,7 +27,7 @@
             type="text"
             :label="$t('FullName')"
             :disabled="!signupEnabled"
-            outline
+            variant="outlined"
             :rules="[rules.required]"
             required
           />
@@ -42,7 +38,7 @@
             :label="$t('Username')"
             prepend-inner-icon="alternate_email"
             :disabled="!signupEnabled"
-            outline
+            variant="outlined"
             :rules="[rules.required]"
             required
           />
@@ -51,24 +47,24 @@
             name="password"
             :type="showPassword ? 'text' : 'password'"
             :label="$t('Password')"
-            :append-icon="showPassword ? 'visibility_off' : 'visibility'"
+            :append-inner-icon="showPassword ? 'visibility_off' : 'visibility'"
             :disabled="!signupEnabled"
-            outline
+            variant="outlined"
             :rules="[rules.min]"
             required
-            @click:append="showPassword = !showPassword"
+            @click:append-inner="showPassword = !showPassword"
           />
           <v-text-field
             v-model="confirmPassword"
             name="confirm-password"
-            :append-icon="showPassword ? 'visibility_off' : 'visibility'"
+            :append-inner-icon="showPassword ? 'visibility_off' : 'visibility'"
             :type="showPassword ? 'text' : 'password'"
             :label="$t('ConfirmPassword')"
             :disabled="!signupEnabled"
-            outline
+            variant="outlined"
             :rules="[rules.passwordMatch]"
             required
-            @click:append="showPassword = !showPassword"
+            @click:append-inner="showPassword = !showPassword"
           />
           <v-text-field
             v-model.trim="text"
@@ -76,7 +72,7 @@
             type="text"
             :label="$t('Description')"
             :disabled="!signupEnabled"
-            outline
+            variant="outlined"
           />
           <v-btn
             :loading="isSending"
@@ -88,26 +84,25 @@
             {{ $t('SignUp') }}
           </v-btn>
         </v-form>
-        <div class="text-xs-center">
-          <span class="body-2">
+        <div class="text-center">
+          <span class="text-body-2 font-weight-medium">
             {{ $t('AlreadyHaveAccount') }}
           </span>
           <v-btn
-            flat
+            variant="text"
             color="primary"
             to="/login"
           >
             {{ $t('SignIn') }}
           </v-btn>
         </div>
-      </v-flex>
-      <v-flex
-        xs12
-        sm8
-        offset-xs0
-        offset-sm2
+      </v-col>
+      <v-col
+        cols="12"
+        sm="8"
+        offset-sm="2"
       />
-    </v-layout>
+    </v-row>
   </v-container>
 </template>
 
@@ -142,8 +137,9 @@ export default {
     }
   },
   methods: {
-    validate() {
-      if (this.$refs.form.validate()) {
+    async validate() {
+      const { valid } = await this.$refs.form.validate()
+      if (valid) {
         this.$refs.form.resetValidation()
         this.signup()
       }

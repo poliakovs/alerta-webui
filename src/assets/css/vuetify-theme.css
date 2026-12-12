@@ -1,0 +1,244 @@
+/*
+ * Vuetify 3 adjustments that keep the compact Vuetify 1.5 look Alerta was
+ * designed with. Sizes were measured from the Vuetify 1.5 build of this UI.
+ * Keep this file to generic component styling; page-specific rules belong in
+ * the component that needs them.
+ */
+
+/* Base typography: 14px Roboto, line-height 1.5 */
+.v-application {
+  font-family: Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Buttons: uppercase, no letter spacing, 2px corners */
+.v-btn {
+  letter-spacing: normal;
+  text-transform: uppercase;
+}
+.v-btn:not(.v-btn--icon):not([class*='rounded']) {
+  border-radius: 2px;
+}
+.v-btn--size-default {
+  --v-btn-height: 36px;
+  font-size: 14px;
+}
+.v-btn--size-small {
+  --v-btn-height: 28px;
+  font-size: 13px;
+}
+.v-btn--icon.v-btn--density-default {
+  width: 36px;
+  height: 36px;
+}
+.v-btn--icon.v-btn--size-small.v-btn--density-default {
+  width: 28px;
+  height: 28px;
+}
+.v-btn--icon .v-icon {
+  --v-icon-size-multiplier: 1;
+}
+
+/* Icons: Vuetify 1.5 used fixed pixel sizes (.v-icon prefix beats .material-icons in fonts.css) */
+.v-icon.v-icon--size-x-small {
+  font-size: 12px;
+}
+.v-icon.v-icon--size-small {
+  font-size: 16px;
+}
+.v-icon.v-icon--size-default {
+  font-size: 24px;
+}
+.v-icon.v-icon--size-large {
+  font-size: 36px;
+}
+.v-icon.v-icon--size-x-large {
+  font-size: 40px;
+}
+
+/* Toolbars: icon buttons keep the 6px margin Vuetify 1.5 gave every button */
+.v-toolbar__content {
+  padding: 0 24px;
+}
+.v-toolbar .v-btn--icon {
+  margin: 0 6px;
+}
+.v-toolbar__content > .v-btn:first-child {
+  margin-inline-start: -6px;
+}
+.v-toolbar-title {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  margin-inline-start: 6px;
+}
+
+/* Tabs */
+.v-tab.v-tab.v-btn {
+  height: 48px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+/* Cards */
+.v-card {
+  border-radius: 2px;
+}
+.v-card-title {
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: normal;
+  padding: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.v-card-text {
+  font-size: 14px;
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+.v-card-actions {
+  padding: 8px;
+}
+
+/* Chips: grey filled by default, 32px (24px small) */
+.v-chip.v-chip--variant-flat:not([class*='bg-']):not([style*='background']) {
+  background-color: #e0e0e0;
+  color: rgba(0, 0, 0, 0.87);
+}
+.v-theme--dark .v-chip.v-chip--variant-flat:not([class*='bg-']):not([style*='background']) {
+  background-color: #555;
+  color: #fff;
+}
+.v-chip {
+  margin: 4px;
+  font-size: 13px;
+  border-radius: 28px;
+}
+.v-chip--size-small {
+  --v-chip-height: 24px;
+  font-size: 13px;
+}
+.v-chip--label {
+  border-radius: 2px;
+}
+
+/* Data tables */
+.v-table {
+  font-size: 13px;
+}
+.v-table > .v-table__wrapper > table > thead > tr > th {
+  height: 56px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(var(--v-theme-on-surface), 0.54);
+  white-space: nowrap;
+}
+.v-table > .v-table__wrapper > table > tbody > tr > td {
+  height: 48px;
+}
+.v-table > .v-table__wrapper > table > thead > tr > th,
+.v-table > .v-table__wrapper > table > tbody > tr > td {
+  padding: 0 24px;
+}
+.v-table > .v-table__wrapper > table > thead > tr > th:not(:first-child),
+.v-table > .v-table__wrapper > table > tbody > tr > td:not(:first-child) {
+  padding-left: 0;
+}
+.v-icon.v-data-table-header__sort-icon {
+  font-size: 16px;
+}
+.v-data-table-footer {
+  font-size: 12px;
+  color: rgba(var(--v-theme-on-surface), 0.54);
+  padding: 4px 0;
+}
+.v-data-table-footer__items-per-page .v-field {
+  font-size: 12px;
+  color: rgba(var(--v-theme-on-surface), 0.87);
+  border-radius: 0;
+  border-bottom: thin solid rgba(var(--v-theme-on-surface), 0.42);
+}
+.v-data-table-footer__items-per-page .v-field__outline {
+  display: none;
+}
+.v-data-table-footer__pagination .v-pagination__first,
+.v-data-table-footer__pagination .v-pagination__last {
+  display: none;
+}
+
+/* Inputs: Vuetify 1.5 used 16px labels and inputs, compact underline fields */
+.v-field {
+  font-size: 16px;
+}
+.v-field-label {
+  font-size: 16px;
+}
+.v-input--density-default {
+  --v-input-control-height: 48px;
+}
+.v-selection-control .v-label {
+  font-size: 16px;
+  letter-spacing: normal;
+  margin-inline-start: 4px;
+  color: rgba(var(--v-theme-on-surface), 0.54);
+}
+.v-theme--dark .v-selection-control .v-label {
+  color: rgba(var(--v-theme-on-surface), 0.7);
+}
+
+/* Vuetify 1.5 tab bars were white (surface), not the page background */
+.v-tabs {
+  background: rgb(var(--v-theme-surface));
+}
+
+/* Vuetify 1.5 "outline" text fields: 2px border at .54, darker on hover */
+.v-field--variant-outlined .v-field__outline {
+  --v-field-border-width: 2px;
+  --v-field-border-opacity: 0.54;
+}
+.v-field--variant-outlined:hover .v-field__outline {
+  --v-field-border-opacity: 0.87;
+}
+.v-field--variant-outlined.v-field--focused .v-field__outline,
+.v-field--variant-outlined.v-field--error .v-field__outline {
+  --v-field-border-opacity: 1;
+}
+
+/* Lists */
+.v-list-item-title {
+  font-size: 14px;
+  letter-spacing: normal;
+}
+.v-list-subheader {
+  font-size: 14px;
+}
+
+/* Floating add button used on list pages */
+.v-btn.fab-add {
+  position: fixed;
+  right: 16px;
+  bottom: 64px;
+  z-index: 4;
+}
+
+/* Disabled-by-permission buttons (see v-has-perms.disable) */
+.v-btn[disabled] {
+  pointer-events: none;
+  opacity: 0.38;
+}
+
+/* Icon-only action buttons that fade in on hover */
+.btn--plain {
+  padding: 0;
+  opacity: 0.6;
+}
+.btn--plain .v-btn__overlay {
+  opacity: 0 !important;
+}
+.btn--plain:hover {
+  opacity: 1;
+}

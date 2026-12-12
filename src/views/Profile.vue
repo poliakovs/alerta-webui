@@ -1,266 +1,250 @@
 <template>
-  <div>
+  <div class="profile">
     <v-card
       flat
       class="mx-auto"
       max-width="800"
     >
       <v-form ref="form">
-        <v-card>
+        <v-card elevation="2">
           <v-card-title>
-            <span class="headline">
+            <span class="text-h5">
               Profile
             </span>
           </v-card-title>
 
-          <v-layout
-            row
-            wrap
-          >
-            <v-flex
-              align-center
-              justify-center
-              layout
-              text-xs-center
-            >
+          <v-row no-gutters>
+            <v-col class="d-flex align-center justify-center text-center">
               <v-avatar
                 size="128"
-                color="grey lighten-4"
+                color="grey-lighten-4"
               >
-                <img
+                <v-img
                   v-if="avatar && !error"
                   :src="avatar"
                   @error="error = true"
-                >
+                />
                 <v-icon
                   v-else
                   size="148"
-                  color="grey lighten-2"
+                  color="grey-lighten-2"
                 >
                   account_circle
                 </v-icon>
               </v-avatar>
-            </v-flex>
-          </v-layout>
-          <v-layout
-            row
-            spacer
-          >
-            <v-flex
-              align-center
-              justify-center
-              layout
-              text-xs-center
-            >
+            </v-col>
+          </v-row>
+          <v-row no-gutters>
+            <v-col class="d-flex align-center justify-center text-center">
               <b>{{ profile.name }}</b>
-            </v-flex>
-          </v-layout>
-          <v-layout
-            row
-            spacer
-          >
-            <v-flex
-              align-center
-              justify-center
-              layout
-              text-xs-center
-            >
+            </v-col>
+          </v-row>
+          <v-row no-gutters>
+            <v-col class="d-flex align-center justify-center text-center">
               <span
                 v-if="profile.preferred_username && !profile.preferred_username.includes('@')"
               >@</span>
               {{ profile.preferred_username }}
-            </v-flex>
-          </v-layout>
+            </v-col>
+          </v-row>
 
           <v-card-text>
-            <v-container grid-list-md>
-              <v-layout wrap>
-                <v-flex
-                  xs12
+            <v-container class="pa-6">
+              <v-row dense>
+                <v-col
+                  cols="12"
                 >
                   <v-text-field
-                    v-model="profile.name"
+                    :model-value="profile.name"
                     :label="$t('FullName')"
                     readonly
                   />
-                </v-flex>
-                <v-flex
-                  xs9
+                </v-col>
+                <v-col
+                  cols="9"
                 >
                   <v-text-field
-                    v-model="profile.preferred_username"
+                    :model-value="profile.preferred_username"
                     :label="$t('Username')"
                     readonly
                   />
-                </v-flex>
+                </v-col>
 
-                <v-flex
+                <v-col
                   v-if="provider[profile.provider]"
-                  xs3
+                  cols="3"
                 >
                   <v-text-field
-                    v-model="provider[profile.provider].text"
+                    :model-value="provider[profile.provider].text"
                     :label="$t('Provider')"
                     readonly
                   />
-                </v-flex>
+                </v-col>
 
-                <v-flex
-                  xs12
+                <v-col
+                  cols="12"
                 >
                   <v-text-field
-                    v-model="profile.sub"
+                    :model-value="profile.sub"
                     :label="$t('UserID')"
                     readonly
                   />
-                </v-flex>
+                </v-col>
 
-                <v-flex
-                  xs12
+                <v-col
+                  cols="12"
                 >
                   <v-text-field
                     v-if="profile.oid"
-                    v-model="profile.oid"
+                    :model-value="profile.oid"
                     :label="$t('PrimaryUserID')"
                     readonly
                   />
-                </v-flex>
+                </v-col>
 
-                <v-flex
-                  xs12
+                <v-col
+                  cols="12"
                 >
                   <v-text-field
-                    v-model="profile.email"
+                    :model-value="profile.email"
                     :label="$t('Email')"
                     readonly
                     prepend-icon="email"
                   >
-                    <template v-if="profile.email_verified">
+                    <template #append-inner>
                       <v-icon
-                        slot="append"
+                        v-if="profile.email_verified"
                         color="success"
                       >
                         check
                       </v-icon>
-                    </template>
-                    <template v-else>
                       <v-icon
-                        slot="append"
+                        v-else
                         color="error"
                       >
                         clear
                       </v-icon>
                     </template>
                   </v-text-field>
-                </v-flex>
+                </v-col>
 
-                <v-flex
+                <v-col
                   v-if="$config.customer_views"
-                  xs12
+                  cols="12"
                 >
                   <v-combobox
-                    v-model="customers"
+                    :model-value="customers"
                     :label="$t('Customers')"
                     chips
                     multiple
                     readonly
                     placeholder="(none)"
+                    persistent-placeholder
+                    :hide-no-data="false"
                   >
-                    <template #selection="data">
-                      <v-chip>
-                        <strong>{{ data.item }}</strong>&nbsp;(customer)
+                    <template #chip="{ item }">
+                      <v-chip size="default">
+                        <strong>{{ item.title }}</strong>&nbsp;(customer)
                       </v-chip>
                     </template>
                   </v-combobox>
-                </v-flex>
-                <v-flex
-                  xs12
+                </v-col>
+                <v-col
+                  cols="12"
                 >
                   <v-combobox
-                    v-model="profile.orgs"
+                    :model-value="profile.orgs"
                     :label="$t('Organizations')"
                     chips
                     multiple
                     readonly
                     placeholder="(none)"
+                    persistent-placeholder
+                    :hide-no-data="false"
                   >
-                    <template #selection="data">
-                      <v-chip>
-                        <strong>{{ data.item }}</strong>&nbsp;(org)
+                    <template #chip="{ item }">
+                      <v-chip size="default">
+                        <strong>{{ item.title }}</strong>&nbsp;(org)
                       </v-chip>
                     </template>
                   </v-combobox>
-                </v-flex>
-                <v-flex
-                  xs12
+                </v-col>
+                <v-col
+                  cols="12"
                 >
                   <v-combobox
-                    v-model="profile.groups"
+                    :model-value="profile.groups"
                     :label="$t('Groups')"
                     chips
                     multiple
                     readonly
                     placeholder="(none)"
+                    persistent-placeholder
+                    :hide-no-data="false"
                   >
-                    <template #selection="data">
-                      <v-chip>
-                        <strong>{{ data.item }}</strong>&nbsp;(group)
+                    <template #chip="{ item }">
+                      <v-chip size="default">
+                        <strong>{{ item.title }}</strong>&nbsp;(group)
                       </v-chip>
                     </template>
                   </v-combobox>
-                </v-flex>
-                <v-flex
-                  xs12
+                </v-col>
+                <v-col
+                  cols="12"
                 >
                   <v-combobox
-                    v-model="profile.roles"
+                    :model-value="profile.roles"
                     :label="$t('Roles')"
                     chips
                     multiple
                     readonly
                     placeholder="(none)"
+                    persistent-placeholder
+                    :hide-no-data="false"
                   >
-                    <template #selection="data">
-                      <v-chip>
-                        <strong>{{ data.item }}</strong>&nbsp;(role)
+                    <template #chip="{ item }">
+                      <v-chip size="default">
+                        <strong>{{ item.title }}</strong>&nbsp;(role)
                       </v-chip>
                     </template>
                   </v-combobox>
-                </v-flex>
-                <v-flex
-                  xs12
+                </v-col>
+                <v-col
+                  cols="12"
                 >
                   <v-combobox
-                    v-model="scopes"
+                    :model-value="scopes"
                     :label="$t('Scopes')"
                     chips
                     multiple
                     readonly
                     placeholder="(none)"
+                    persistent-placeholder
+                    :hide-no-data="false"
                   >
-                    <template #selection="data">
-                      <v-chip>
-                        <strong>{{ data.item }}</strong>&nbsp;(scope)
+                    <template #chip="{ item }">
+                      <v-chip size="default">
+                        <strong>{{ item.title }}</strong>&nbsp;(scope)
                       </v-chip>
                     </template>
                   </v-combobox>
-                </v-flex>
-              </v-layout>
+                </v-col>
+              </v-row>
             </v-container>
           </v-card-text>
 
           <v-card-actions>
             <v-spacer />
             <v-btn
-              color="blue darken-1"
-              flat
+              color="blue-darken-1"
+              variant="text"
               disabled
             >
               {{ $t('Cancel') }}
             </v-btn>
             <v-btn
-              color="blue darken-1"
-              flat
+              color="blue-darken-1"
+              variant="text"
               disabled
             >
               {{ $t('Save') }}
@@ -273,8 +257,6 @@
 </template>
 
 <script>
-import i18n from '@/plugins/i18n'
-
 export default {
   data: () => ({
     provider: {
@@ -314,4 +296,9 @@ export default {
 }
 </script>
 
-<style></style>
+<style>
+/* Vuetify 1.5 showed full size chips in the read-only comboboxes */
+.profile .v-field .v-chip {
+  --v-chip-height: 32px;
+}
+</style>

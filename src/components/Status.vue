@@ -3,46 +3,50 @@
     <v-data-table
       :headers="headers"
       :items="metrics"
+      :items-per-page="-1"
       class="px-2"
-      hide-actions
+      hide-default-footer
+      hover
     >
-      <template
-        #items="props"
-      >
-        <td>{{ props.item.title }}</td>
-        <td>{{ props.item.type | capitalize }}</td>
-        <td>{{ props.item.group }}.{{ props.item.name }}</td>
-        <td>{{ props.item.value || props.item.count }}</td>
-        <td>{{ avgTime(props.item) }}</td>
+      <template #item="{ item }">
+        <tr>
+          <td>{{ item.title }}</td>
+          <td>{{ $filters.capitalize(item.type) }}</td>
+          <td>{{ item.group }}.{{ item.name }}</td>
+          <td>{{ item.value || item.count }}</td>
+          <td>{{ avgTime(item) }}</td>
+        </tr>
       </template>
     </v-data-table>
 
     <v-data-table
-      :headers="[{sortable: false},{sortable: false},{sortable: false},{sortable: false}]"
+      :headers="uptimeHeaders"
       :items="uptime"
+      :items-per-page="-1"
       class="px-2"
-      hide-actions
+      hide-default-footer
+      hover
     >
-      <template
-        #items="props"
-      >
-        <td>{{ $t('LastUpdate') }}</td>
-        <td>
-          <date-time
-            v-if="props.item.lastTime"
-            :value="props.item.lastTime"
-            format="longDate"
-          />
-        </td>
-        <td>{{ $t('Uptime') }}</td>
-        <td>{{ props.item.uptime / 1000 | days }}</td>
+      <template #item="{ item }">
+        <tr>
+          <td>{{ $t('LastUpdate') }}</td>
+          <td>
+            <date-time
+              v-if="item.lastTime"
+              :value="item.lastTime"
+              format="longDate"
+            />
+          </td>
+          <td>{{ $t('Uptime') }}</td>
+          <td>{{ $filters.days(item.uptime / 1000) }}</td>
+        </tr>
       </template>
     </v-data-table>
   </div>
 </template>
 
 <script>
-import DateTime from './lib/DateTime'
+import DateTime from './lib/DateTime.vue'
 import moment from 'moment'
 import i18n from '@/plugins/i18n'
 
@@ -52,11 +56,18 @@ export default {
   },
   data: () => ({
     headers: [
-      {text: i18n.t('Metric'), value: 'title', sortable: false},
-      {text: i18n.t('Type'), value: 'type', sortable: false},
-      {text: i18n.t('Name'), value: 'name', sortable: false},
-      {text: i18n.t('Value'), value: 'value', sortable: false},
-      {text: i18n.t('AvgTime'), value: 'time', sortable: false},
+      {title: i18n.t('Metric'), key: 'title', sortable: false},
+      {title: i18n.t('Type'), key: 'type', sortable: false},
+      {title: i18n.t('Name'), key: 'name', sortable: false},
+      {title: i18n.t('Value'), key: 'value', sortable: false},
+      {title: i18n.t('AvgTime'), key: 'time', sortable: false},
+    ],
+    // the uptime table has an empty header row, like it did with Vuetify 1.5
+    uptimeHeaders: [
+      {title: '', key: 'lastUpdate', sortable: false},
+      {title: '', key: 'lastTime', sortable: false},
+      {title: '', key: 'uptimeLabel', sortable: false},
+      {title: '', key: 'uptime', sortable: false}
     ]
   }),
   computed: {

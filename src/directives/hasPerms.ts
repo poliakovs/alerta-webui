@@ -1,11 +1,13 @@
-import Vue from 'vue'
+import {DirectiveBinding} from 'vue'
 
 import {store} from '@/main'
 
 // v-has-perms.disable="write:keys"
 // v-has-perms="admin:users" (hide is default)
 
-export default Vue.directive('has-perms', function (el, binding) {
+// Function shorthand: Vue 3 runs it on mounted and updated, as Vue 2 did on
+// bind and update.
+export default function hasPerms(el: HTMLElement, binding: DirectiveBinding) {
   const authRequired = store.getters.getConfig('auth_required')
   const allowReadonly = store.getters.getConfig('allow_readonly')
   const readonlyScopes = store.getters.getConfig('readonly_scopes')
@@ -48,4 +50,4 @@ export default Vue.directive('has-perms', function (el, binding) {
       el.style.display = 'none'
     }
   }
-})
+}

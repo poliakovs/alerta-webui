@@ -1,16 +1,16 @@
 <template>
-  <div>
+  <div class="alert-actions">
     <v-container
       v-if="!showForm"
       class="pa-1"
       fluid
     >
-      <v-layout>
-        <v-flex>
+      <v-row no-gutters>
+        <v-col>
           <v-btn
             v-show="!isWatched"
-            outline
-            color="grey darken-2"
+            variant="outlined"
+            color="grey-darken-2"
             @click="watchAlert"
           >
             <v-icon>visibility</v-icon>&nbsp;{{ $t('Watch') }}
@@ -18,8 +18,8 @@
 
           <v-btn
             v-show="isWatched"
-            outline
-            color="grey darken-2"
+            variant="outlined"
+            color="grey-darken-2"
             @click="unwatchAlert"
           >
             <v-icon>visibility_off</v-icon>&nbsp;{{ $t('Unwatch') }}
@@ -27,22 +27,22 @@
 
           <v-btn
             v-if="!showForm"
-            outline
-            color="grey darken-2"
+            variant="outlined"
+            color="grey-darken-2"
             @click="showForm = true"
           >
             <v-icon>note_add</v-icon>&nbsp;{{ $t('AddNote') }}
           </v-btn>
 
           <v-btn
-            outline
-            color="grey darken-2"
+            variant="outlined"
+            color="grey-darken-2"
             @click="deleteAlert"
           >
             <v-icon>delete_forever</v-icon>&nbsp;{{ $t('Delete') }}
           </v-btn>
-        </v-flex>
-      </v-layout>
+        </v-col>
+      </v-row>
     </v-container>
 
 
@@ -51,19 +51,19 @@
       class="pa-1"
       fluid
     >
-      <v-layout>
-        <v-flex>
+      <v-row no-gutters>
+        <v-col>
           <v-form
             ref="form"
             v-model="valid"
-            lazy-validation
-            @submit="addNote"
+            @submit.prevent="addNote"
           >
             <v-card>
               <v-card-text>
                 <v-text-field
                   v-model.trim="text"
                   :counter="maxNoteLength"
+                  persistent-counter
                   :maxlength="maxNoteLength"
                   :minlength="minNoteLength"
                   :rules="textRules"
@@ -75,8 +75,10 @@
               <v-card-actions>
                 <v-btn
                   :disabled="!isAcked && !isClosed"
+                  variant="elevated"
+                  :slim="false"
                   color="green"
-                  class="white--text"
+                  class="text-white"
                   @click="takeAction('open')"
                 >
                   <v-icon>refresh</v-icon>&nbsp;{{ $t('Open') }}
@@ -85,8 +87,10 @@
                 <v-btn
                   v-show="!isAcked"
                   :disabled="!isOpen"
-                  color="blue darken-2"
-                  class="white--text"
+                  variant="elevated"
+                  :slim="false"
+                  color="blue-darken-2"
+                  class="text-white"
                   @click="ackAlert()"
                 >
                   <v-icon>check_circle_outline</v-icon>&nbsp;{{ $t('Ack') }}
@@ -94,8 +98,10 @@
 
                 <v-btn
                   v-show="isAcked"
-                  color="blue darken-2"
-                  class="white--text"
+                  variant="elevated"
+                  :slim="false"
+                  color="blue-darken-2"
+                  class="text-white"
                   @click="takeAction('unack')"
                 >
                   <v-icon>check_circle_outline</v-icon>&nbsp;{{ $t('Unack') }}
@@ -104,8 +110,10 @@
                 <v-btn
                   v-show="!isShelved"
                   :disabled="!isOpen && !isAcked"
+                  variant="elevated"
+                  :slim="false"
                   color="blue"
-                  class="white--text"
+                  class="text-white"
                   @click="shelveAlert()"
                 >
                   <v-icon>schedule</v-icon>&nbsp;{{ $t('Shelve') }}
@@ -113,8 +121,10 @@
 
                 <v-btn
                   v-show="isShelved"
+                  variant="elevated"
+                  :slim="false"
                   color="blue"
-                  class="white--text"
+                  class="text-white"
                   @click="takeAction('unshelve')"
                 >
                   <v-icon>schedule</v-icon>&nbsp;{{ $t('Unshelve') }}
@@ -122,16 +132,20 @@
 
                 <v-btn
                   :disabled="isClosed"
+                  variant="elevated"
+                  :slim="false"
                   color="orange"
-                  class="white--text"
+                  class="text-white"
                   @click="takeAction('close')"
                 >
                   <v-icon>highlight_off</v-icon>&nbsp;{{ $t('Close') }}
                 </v-btn>
 
                 <v-btn
+                  variant="elevated"
+                  :slim="false"
                   color="white"
-                  :class="{'black--text': isDark}"
+                  :class="{'text-black': isDark}"
                   @click="addNote"
                 >
                   <v-icon>note_add</v-icon>&nbsp;{{ $t('AddNote') }}
@@ -141,10 +155,11 @@
 
                 <v-btn
                   icon
+                  variant="text"
                   @click="close"
                 >
                   <v-icon
-                    color="grey darken-1"
+                    color="grey-darken-1"
                   >
                     delete
                   </v-icon>
@@ -152,8 +167,8 @@
               </v-card-actions>
             </v-card>
           </v-form>
-        </v-flex>
-      </v-layout>
+        </v-col>
+      </v-row>
     </v-container>
   </div>
 </template>
@@ -177,6 +192,7 @@ export default {
       required: true
     }
   },
+  emits: ['take-action', 'ack-alert', 'shelve-alert', 'watch-alert', 'unwatch-alert', 'add-note', 'delete-alert'],
   data: vm => ({
     showForm: false,
     valid: true,
@@ -192,7 +208,7 @@ export default {
     isDark() {
       return this.$store.getters.getPreference('isDark')
     },
-    isOpen(status) {
+    isOpen() {
       return this.status == 'open' || this.status == 'NORM' || this.status == 'UNACK' || this.status == 'RTNUN'
     },
     isAcked() {
@@ -224,7 +240,7 @@ export default {
     unwatchAlert: debounce(function() {
       this.$emit('unwatch-alert', this.id)
     }, 200, {leading: true, trailing: false}),
-    addNote: debounce(function(action) {
+    addNote: debounce(function() {
       this.$emit('add-note', this.id, this.text)
       this.close()
     }, 200, {leading: true, trailing: false}),
@@ -239,4 +255,9 @@ export default {
 }
 </script>
 
-<style></style>
+<style>
+/* Vuetify 1.5 gave every button a 6px 8px margin */
+.alert-actions .v-container > .v-row > .v-col > .v-btn {
+  margin: 6px 8px;
+}
+</style>

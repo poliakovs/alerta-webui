@@ -1,17 +1,18 @@
 <template>
   <v-snackbar
     v-model="show"
-    auto-height
     :color="snackbar.type"
     :timeout="snackbar.timeout"
   >
-    {{ snackbar.text | capitalize }}
-    <v-btn
-      flat
-      @click="close"
-    >
-      {{ snackbar.action }}
-    </v-btn>
+    {{ $filters.capitalize(snackbar.text) }}
+    <template #actions>
+      <v-btn
+        variant="text"
+        @click="close"
+      >
+        {{ snackbar.action }}
+      </v-btn>
+    </template>
   </v-snackbar>
 </template>
 

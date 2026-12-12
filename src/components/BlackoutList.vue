@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="blackout-list">
     <v-dialog
       v-model="dialog"
       max-width="540px"
@@ -7,17 +7,17 @@
       <v-form ref="form">
         <v-card>
           <v-card-title>
-            <span class="headline">
+            <span class="text-h5">
               {{ formTitle }}
             </span>
           </v-card-title>
 
           <v-card-text>
-            <v-container grid-list-md>
-              <v-layout wrap>
-                <v-flex
+            <v-container>
+              <v-row dense>
+                <v-col
                   v-if="$config.customer_views"
-                  xs12
+                  cols="12"
                 >
                   <v-select
                     v-model="editedItem.customer"
@@ -25,10 +25,8 @@
                     :label="$t('Customer')"
                     clearable
                   />
-                </v-flex>
-                <v-flex
-                  xs12
-                >
+                </v-col>
+                <v-col cols="12">
                   <v-select
                     v-model="editedItem.environment"
                     :items="allowedEnvironments"
@@ -36,21 +34,15 @@
                     :rules="[rules.required]"
                     required
                   />
-                </v-flex>
+                </v-col>
 
-                <v-flex
-                  xs4
-                >
+                <v-col cols="4">
                   <v-menu
-                    ref="menu1"
                     v-model="menu1"
                     :close-on-content-click="false"
-                    :nudge-right="40"
-                    lazy
+                    location="bottom start"
+                    :offset="[0, -40]"
                     transition="scale-transition"
-                    offset-y
-                    full-width
-                    max-width="290px"
                     min-width="290px"
                   >
                     <template #activator="{ props }">
@@ -62,42 +54,36 @@
                       />
                     </template>
                     <v-date-picker
-                      v-model="editedItem.period.startDate"
-                      no-title
-                      @input="menu1 = false"
+                      v-model="startDate"
+                      color="accent"
+                      control-variant="modal"
+                      hide-header
                     />
                   </v-menu>
-                </v-flex>
+                </v-col>
 
-                <v-flex
-                  xs2
-                >
+                <v-col cols="2">
                   <v-combobox
                     v-model="editedItem.period.startTime"
+                    class="blackout-time"
                     :items="times"
                   />
-                </v-flex>
-                <v-flex
-                  xs2
-                >
+                </v-col>
+                <v-col cols="2">
                   <v-combobox
                     v-model="editedItem.period.endTime"
+                    class="blackout-time"
                     :items="times"
                   />
-                </v-flex>
+                </v-col>
 
-                <v-flex
-                  xs4
-                >
+                <v-col cols="4">
                   <v-menu
                     v-model="menu2"
                     :close-on-content-click="false"
-                    :nudge-right="40"
-                    lazy
+                    location="bottom start"
+                    :offset="[0, -40]"
                     transition="scale-transition"
-                    offset-y
-                    full-width
-                    max-width="290px"
                     min-width="290px"
                   >
                     <template #activator="{ props }">
@@ -108,55 +94,56 @@
                       />
                     </template>
                     <v-date-picker
-                      v-model="editedItem.period.endDate"
-                      no-title
-                      @input="menu2 = false"
+                      v-model="endDate"
+                      color="accent"
+                      control-variant="modal"
+                      hide-header
                     />
                   </v-menu>
-                </v-flex>
+                </v-col>
 
-                <v-flex
-                  xs12
-                >
+                <v-col cols="12">
                   <v-combobox
                     v-model="editedItem.service"
                     :items="currentServices"
-                    :menu-props="{ maxHeight: '400' }"
+                    :menu-props="{ maxHeight: 400 }"
                     :label="$t('Service')"
                     chips
                     multiple
                     :hint="$t('ChooseService')"
                     persistent-hint
-                  />
-                </v-flex>
-                <v-flex
-                  xs12
-                >
+                  >
+                    <!-- full-size chips, as in Vuetify 1.5 (v3 defaults to small) -->
+                    <template #chip="{ props, item }">
+                      <v-chip
+                        v-bind="props"
+                        size="default"
+                      >
+                        {{ item.title }}
+                      </v-chip>
+                    </template>
+                  </v-combobox>
+                </v-col>
+                <v-col cols="12">
                   <v-text-field
                     v-model.trim="editedItem.resource"
                     :label="$t('Resource')"
                   />
-                </v-flex>
-                <v-flex
-                  xs12
-                >
+                </v-col>
+                <v-col cols="12">
                   <v-text-field
                     v-model.trim="editedItem.event"
                     :label="$t('Event')"
                   />
-                </v-flex>
-                <v-flex
-                  xs12
-                >
+                </v-col>
+                <v-col cols="12">
                   <v-text-field
                     v-model.trim="editedItem.group"
                     :label="$t('Group')"
                   />
-                </v-flex>
+                </v-col>
 
-                <v-flex
-                  xs12
-                >
+                <v-col cols="12">
                   <v-combobox
                     v-model="editedItem.tags"
                     :items="currentTags"
@@ -167,52 +154,46 @@
                     <template #chip="{ props, item }">
                       <v-chip
                         v-bind="props"
-                        :key="JSON.stringify(item.raw)"
-                        class="v-chip--select-multi"
-                        label
-                        small
+                        :label="true"
+                        size="small"
                       >
-                        <v-icon left>
+                        <v-icon start>
                           label
                         </v-icon>{{ item.raw }}
                       </v-chip>
                     </template>
                   </v-combobox>
-                </v-flex>
+                </v-col>
 
-                <v-flex
-                  xs12
-                >
+                <v-col cols="12">
                   <v-text-field
                     v-model.trim="editedItem.origin"
                     :label="$t('Origin')"
                   />
-                </v-flex>
+                </v-col>
 
-                <v-flex
-                  xs12
-                >
+                <v-col cols="12">
                   <v-text-field
                     v-model.trim="editedItem.text"
                     :label="$t('Reason')"
                   />
-                </v-flex>
-              </v-layout>
+                </v-col>
+              </v-row>
             </v-container>
           </v-card-text>
 
           <v-card-actions>
             <v-spacer />
             <v-btn
-              color="blue darken-1"
-              flat
+              color="blue-darken-1"
+              variant="text"
               @click="close"
             >
               {{ $t('Cancel') }}
             </v-btn>
             <v-btn
-              color="blue darken-1"
-              flat
+              color="blue-darken-1"
+              variant="text"
               @click="validate"
             >
               {{ $t('Save') }}
@@ -223,224 +204,254 @@
     </v-dialog>
 
     <v-card>
-      <v-card-title class="title blackout-toolbar">
-        <span class="blackout-title">{{ $t('Blackouts') }}</span>
-        <div class="blackout-filters">
-          <v-btn-toggle
-            v-model="status"
-            class="blackout-status-filter transparent"
-            multiple
-          >
-            <v-btn
-              value="active"
-              icon
-              variant="text"
-              :title="$t('Active')"
-              :aria-label="$t('Active')"
-            >
-              <v-icon>notifications_paused</v-icon>
-            </v-btn>
-            <v-btn
-              value="pending"
-              icon
-              variant="text"
-              :title="$t('Pending')"
-              :aria-label="$t('Pending')"
-            >
-              <v-icon>schedule</v-icon>
-            </v-btn>
-            <v-btn
-              value="expired"
-              icon
-              variant="text"
-              :title="$t('Expired')"
-              :aria-label="$t('Expired')"
-            >
-              <v-icon>block</v-icon>
-            </v-btn>
-          </v-btn-toggle>
-          <v-text-field
-            v-model="search"
-            class="blackout-search"
-            append-icon="search"
-            :label="$t('Search')"
-            density="compact"
-            single-line
-            hide-details
-          />
-        </div>
+      <v-card-title class="text-h6">
+        {{ $t('Blackouts') }}
+        <v-spacer />
+        <v-btn-toggle
+          v-model="status"
+          class="status-toggle"
+          density="compact"
+          rounded="sm"
+          variant="text"
+          :elevation="status && status.length ? 2 : 0"
+          multiple
+        >
+          <v-tooltip location="bottom">
+            <template #activator="{ props }">
+              <v-btn
+                v-bind="props"
+                value="active"
+              >
+                <v-icon>notifications_paused</v-icon>
+              </v-btn>
+            </template>
+            <span>{{ $t('Active') }}</span>
+          </v-tooltip>
+          <v-tooltip location="bottom">
+            <template #activator="{ props }">
+              <v-btn
+                v-bind="props"
+                value="pending"
+              >
+                <v-icon>schedule</v-icon>
+              </v-btn>
+            </template>
+            <span>{{ $t('Pending') }}</span>
+          </v-tooltip>
+          <v-tooltip location="bottom">
+            <template #activator="{ props }">
+              <v-btn
+                v-bind="props"
+                value="expired"
+              >
+                <v-icon>block</v-icon>
+              </v-btn>
+            </template>
+            <span>{{ $t('Expired') }}</span>
+          </v-tooltip>
+        </v-btn-toggle>
+        <v-spacer />
+        <v-text-field
+          v-model="search"
+          append-inner-icon="search"
+          :label="$t('Search')"
+          single-line
+          hide-details
+        />
       </v-card-title>
 
       <v-data-table
+        v-model:page="page"
+        v-model:items-per-page="itemsPerPage"
+        v-model:sort-by="sortBy"
         :headers="computedHeaders"
         :items="blackouts"
-        :rows-per-page-items="rowsPerPageItems"
-        :pagination.sync="pagination"
+        :items-per-page-options="rowsPerPageItems"
         class="px-2"
         :search="search"
         :loading="isLoading"
         must-sort
-        sort-icon="arrow_drop_down"
       >
-        <template
-          #items="props"
-        >
-          <td>
-            <v-tooltip top>
-              <template #activator="{ props: tooltipProps }">
-                <v-icon
-                  v-if="onlyEnvironment(props.item)"
-                  v-bind="tooltipProps"
-                  color="red"
-                  small
-                >
-                  report_problem
-                </v-icon>
-              </template>
-              {{ $t('WholeEnvironment') }}
-            </v-tooltip>
-            <v-tooltip top>
-              <template #activator="{ props: tooltipProps }">
-                <v-icon
-                  v-if="onlyOrigin(props.item)"
-                  v-bind="tooltipProps"
-                  color="red"
-                  small
-                >
-                  report_problem
-                </v-icon>
-              </template>
-              {{ $t('AllOrigin') }}
-            </v-tooltip>
-          </td>
-          <td
-            v-if="$config.customer_views"
-          >
-            {{ props.item.customer }}
-          </td>
-          <td>{{ props.item.environment }}</td>
-          <td>
-            <v-chip
-              v-for="service in props.item.service"
-              :key="service"
-              outline
-              small
-            >
-              {{ service }}
-            </v-chip>
-          </td>
-          <td>{{ props.item.resource }}</td>
-          <td>{{ props.item.event }}</td>
-          <td>{{ props.item.group }}</td>
-          <td>
-            <v-chip
-              v-for="tag in props.item.tags"
-              :key="tag"
-              label
-              small
-            >
-              <v-icon left>
-                label
-              </v-icon>{{ tag }}
-            </v-chip>
-          </td>
-          <td>{{ props.item.origin }}</td>
-          <td class="text-xs-right">
-            <v-tooltip top>
-              <template #activator="{ props: tooltipProps }">
-                <v-icon
-                  v-bind="tooltipProps"
-                  :color="props.item.status == 'active' ? 'primary' : undefined"
-                  small
-                >
-                  {{ props.item.status == 'active' ? 'notifications_paused' : props.item.status == 'pending' ? 'schedule' : 'block' }}
-                </v-icon>
-              </template>
-              {{ props.item.status | capitalize }}
-            </v-tooltip>
-          </td>
-          <td class="text-xs-left">
-            <date-time
-              :value="props.item.startTime"
-              format="mediumDate"
-            />
-          </td>
-          <td class="text-xs-left">
-            <date-time
-              :value="props.item.endTime"
-              format="mediumDate"
-            />
-          </td>
-          <td
-            class="text-xs-left text-no-wrap"
-          >
-            {{ props.item.endTime | until }}
-          </td>
-          <td class="text-xs-left">
-            {{ props.item.user }}
-          </td>
-          <td class="text-xs-left">
-            {{ props.item.text }}
-          </td>
-          <td class="text-no-wrap">
-            <v-btn
-              v-has-perms.disable="'write:blackouts'"
-              icon
-              class="btn--plain mr-0"
-              @click="editItem(props.item)"
-            >
-              <v-icon
-                small
-                color="grey darken-3"
+        <template #item="{ item }">
+          <tr>
+            <td>
+              <v-tooltip
+                v-if="onlyEnvironment(item)"
+                location="top"
               >
-                edit
-              </v-icon>
-            </v-btn>
-            <v-btn
-              v-has-perms.disable="'write:blackouts'"
-              icon
-              class="btn--plain mx-0"
-              @click="copyItem(props.item)"
-            >
-              <v-icon
-                small
-                color="grey darken-3"
+                <template #activator="{ props }">
+                  <v-icon
+                    v-bind="props"
+                    color="red"
+                    size="small"
+                  >
+                    report_problem
+                  </v-icon>
+                </template>
+                {{ $t('WholeEnvironment') }}
+              </v-tooltip>
+              <v-tooltip
+                v-if="onlyOrigin(item)"
+                location="top"
               >
-                content_copy
-              </v-icon>
-            </v-btn>
-            <v-btn
-              v-has-perms.disable="'write:blackouts'"
-              icon
-              class="btn--plain mx-0"
-              @click="deleteItem(props.item)"
+                <template #activator="{ props }">
+                  <v-icon
+                    v-bind="props"
+                    color="red"
+                    size="small"
+                  >
+                    report_problem
+                  </v-icon>
+                </template>
+                {{ $t('AllOrigin') }}
+              </v-tooltip>
+            </td>
+            <td
+              v-if="$config.customer_views"
             >
-              <v-icon
-                small
-                color="grey darken-3"
+              {{ item.customer }}
+            </td>
+            <td>{{ item.environment }}</td>
+            <td>
+              <v-chip
+                v-for="service in item.service"
+                :key="service"
+                variant="outlined"
+                color="grey"
+                size="small"
               >
-                delete
-              </v-icon>
-            </v-btn>
-          </td>
+                {{ service }}
+              </v-chip>
+            </td>
+            <td>{{ item.resource }}</td>
+            <td>{{ item.event }}</td>
+            <td>{{ item.group }}</td>
+            <td>
+              <v-chip
+                v-for="tag in item.tags"
+                :key="tag"
+                :label="true"
+                size="small"
+              >
+                <v-icon start>
+                  label
+                </v-icon>{{ tag }}
+              </v-chip>
+            </td>
+            <td>{{ item.origin }}</td>
+            <td class="text-right">
+              <v-tooltip location="top">
+                <template #activator="{ props }">
+                  <v-icon
+                    v-if="item.status == 'pending'"
+                    v-bind="props"
+                    class="status-icon"
+                    size="small"
+                  >
+                    schedule
+                  </v-icon>
+                  <v-icon
+                    v-if="item.status == 'active'"
+                    v-bind="props"
+                    color="primary"
+                    size="small"
+                  >
+                    notifications_paused
+                  </v-icon>
+                  <v-icon
+                    v-if="item.status == 'expired'"
+                    v-bind="props"
+                    class="status-icon"
+                    size="small"
+                  >
+                    block
+                  </v-icon>
+                </template>
+                {{ $filters.capitalize(item.status) }}
+              </v-tooltip>
+            </td>
+            <td class="text-left">
+              <date-time
+                :value="item.startTime"
+                format="mediumDate"
+              />
+            </td>
+            <td class="text-left">
+              <date-time
+                :value="item.endTime"
+                format="mediumDate"
+              />
+            </td>
+            <td
+              class="text-left text-no-wrap"
+            >
+              {{ $filters.until(item.endTime) }}
+            </td>
+            <td class="text-left">
+              {{ item.user }}
+            </td>
+            <td class="text-left">
+              {{ item.text }}
+            </td>
+            <td class="text-no-wrap">
+              <v-btn
+                v-has-perms.disable="'write:blackouts'"
+                icon
+                variant="text"
+                class="btn--plain mr-0"
+                @click="editItem(item)"
+              >
+                <v-icon
+                  size="small"
+                  color="grey-darken-3"
+                >
+                  edit
+                </v-icon>
+              </v-btn>
+              <v-btn
+                v-has-perms.disable="'write:blackouts'"
+                icon
+                variant="text"
+                class="btn--plain mx-0"
+                @click="copyItem(item)"
+              >
+                <v-icon
+                  size="small"
+                  color="grey-darken-3"
+                >
+                  content_copy
+                </v-icon>
+              </v-btn>
+              <v-btn
+                v-has-perms.disable="'write:blackouts'"
+                icon
+                variant="text"
+                class="btn--plain mx-0"
+                @click="deleteItem(item)"
+              >
+                <v-icon
+                  size="small"
+                  color="grey-darken-3"
+                >
+                  delete
+                </v-icon>
+              </v-btn>
+            </td>
+          </tr>
         </template>
-        <template slot="no-data">
+        <template #no-data>
           <v-alert
-            :value="true"
             color="error"
             icon="warning"
           >
-            {{ $t('NoDisplay') }}
+            <template v-if="search">
+              {{ $t('SearchNoResult1') }} "{{ search }}" {{ $t('SearchNoResult2') }}
+            </template>
+            <template v-else>
+              {{ $t('NoDisplay') }}
+            </template>
           </v-alert>
         </template>
-        <v-alert
-          slot="no-results"
-          :value="true"
-          color="error"
-          icon="warning"
-        >
-          {{ $t('SearchNoResult1') }} "{{ search }}" {{ $t('SearchNoResult2') }}
-        </v-alert>
       </v-data-table>
     </v-card>
 
@@ -452,8 +463,8 @@
 </template>
 
 <script>
-import DateTime from './lib/DateTime'
-import ListButtonAdd from './lib/ListButtonAdd'
+import DateTime from './lib/DateTime.vue'
+import ListButtonAdd from './lib/ListButtonAdd.vue'
 import moment from 'moment'
 import i18n from '@/plugins/i18n'
 
@@ -462,36 +473,32 @@ export default {
     DateTime,
     ListButtonAdd
   },
-  data: vm => ({
-    descending: true,
+  data: () => ({
     page: 1,
-    rowsPerPageItems: [10, 20, 30, 40, 50],
-    pagination: {
-      sortBy: 'startTime',
-      rowsPerPage: 20
-    },
-    // totalItems: number,
+    itemsPerPage: 20,
+    sortBy: [{ key: 'startTime', order: 'asc' }],
+    rowsPerPageItems: [10, 20, 30, 40, 50, 100, { value: -1, title: 'All' }],
     status: ['active', 'pending', 'expired'],
     search: '',
     dialog: false,
     headers: [
-      { text: '', value: 'icons' },
-      { text: i18n.t('Customer'), value: 'customer' },
-      { text: i18n.t('Environment'), value: 'environment' },
-      { text: i18n.t('Service'), value: 'service' },
-      { text: i18n.t('Resource'), value: 'resource' },
-      { text: i18n.t('Event'), value: 'event' },
-      { text: i18n.t('Group'), value: 'group' },
-      { text: i18n.t('Tags'), value: 'tags' },
-      { text: i18n.t('Origin'), value: 'origin' },
-      { text: '', value: 'status' },
-      { text: i18n.t('Start'), value: 'startTime' },
-      { text: i18n.t('End'), value: 'endTime' },
-      { text: i18n.t('Expires'), value: 'remaining' },
-      { text: i18n.t('User'), value: 'user' },
-      // { text: 'Created', value: 'createTime' }, FIXME
-      { text: i18n.t('Reason'), value: 'text' },
-      { text: i18n.t('Actions'), value: 'name', sortable: false }
+      { title: '', key: 'icons' },
+      { title: i18n.t('Customer'), key: 'customer' },
+      { title: i18n.t('Environment'), key: 'environment' },
+      { title: i18n.t('Service'), key: 'service' },
+      { title: i18n.t('Resource'), key: 'resource' },
+      { title: i18n.t('Event'), key: 'event' },
+      { title: i18n.t('Group'), key: 'group' },
+      { title: i18n.t('Tags'), key: 'tags' },
+      { title: i18n.t('Origin'), key: 'origin' },
+      { title: '', key: 'status' },
+      { title: i18n.t('Start'), key: 'startTime' },
+      { title: i18n.t('End'), key: 'endTime' },
+      { title: i18n.t('Expires'), key: 'remaining' },
+      { title: i18n.t('User'), key: 'user' },
+      // { title: 'Created', key: 'createTime' }, FIXME
+      { title: i18n.t('Reason'), key: 'text' },
+      { title: i18n.t('Actions'), key: 'actions', sortable: false }
     ],
     editedId: null,
     editedItem: {
@@ -536,12 +543,13 @@ export default {
   }),
   computed: {
     blackouts() {
+      // copies, so the store state is not mutated outside a mutation
       return this.$store.state.blackouts.blackouts
         .filter(b => !this.status || this.status.includes(b.status))
         .map(b => {
           let s = moment(b.startTime)
           let e = moment(b.endTime)
-          return Object.assign(b, {
+          return Object.assign({}, b, {
             period: {
               startDate: s.format('YYYY-MM-DD'),
               startTime: s.format('HH:mm'),
@@ -552,7 +560,7 @@ export default {
         })
     },
     computedHeaders() {
-      return this.headers.filter(h => !this.$config.customer_views ? h.value != 'customer' : true)
+      return this.headers.filter(h => !this.$config.customer_views ? h.key != 'customer' : true)
     },
     allowedCustomers() {
       return this.$store.getters['customers/customers']
@@ -571,6 +579,25 @@ export default {
     },
     formTitle() {
       return !this.editedId ? i18n.t('NewBlackout') : i18n.t('EditBlackout')
+    },
+    // v-date-picker works with Date objects; the form keeps 'YYYY-MM-DD'
+    startDate: {
+      get() {
+        return this.toPickerDate(this.editedItem.period.startDate)
+      },
+      set(value) {
+        this.editedItem.period.startDate = this.fromPickerDate(value)
+        this.menu1 = false
+      }
+    },
+    endDate: {
+      get() {
+        return this.toPickerDate(this.editedItem.period.endDate)
+      },
+      set(value) {
+        this.editedItem.period.endDate = this.fromPickerDate(value)
+        this.menu2 = false
+      }
     },
     blackoutStartNow() {
       return this.$store.getters.getPreference('blackoutStartNow')
@@ -635,6 +662,13 @@ export default {
     getTags() {
       this.$store.dispatch('alerts/getTags')
     },
+    toPickerDate(date) {
+      const m = moment(date, 'YYYY-MM-DD', true)
+      return m.isValid() ? m.toDate() : null
+    },
+    fromPickerDate(date) {
+      return date ? moment(date).format('YYYY-MM-DD') : null
+    },
     getBlackoutTime(date) {
       if (this.blackoutStartNow) {
         return moment(date)
@@ -677,7 +711,7 @@ export default {
     },
     editItem(item) {
       this.editedId = item.id
-      this.editedItem = Object.assign({}, item)
+      this.editedItem = Object.assign({}, item, { period: Object.assign({}, item.period) })
       this.dialog = true
     },
     copyItem(item) {
@@ -693,14 +727,15 @@ export default {
     close() {
       this.dialog = false
       setTimeout(() => {
-        this.$refs.form.resetValidation()
+        // the dialog content (and the form) is unmounted once it has closed
+        this.$refs.form && this.$refs.form.resetValidation()
         this.editedItem = Object.assign({}, this.defaultItem)
         this.editedItem.period = this.defaultTimes()
         this.editedId = null
       }, 300)
     },
     async validate() {
-      const {valid} = await this.$refs.form.validate()
+      const { valid } = await this.$refs.form.validate()
       if (valid) {
         this.$refs.form.resetValidation()
         this.save()
@@ -753,48 +788,42 @@ export default {
 </script>
 
 <style>
-.blackout-toolbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 24px;
+/* the narrow time fields need all of their width to show "HH:mm" */
+.blackout-time .v-field__input {
+  padding-inline-end: 0;
 }
 
-.blackout-title {
-  margin-right: auto;
+.blackout-time .v-combobox__selection {
+  max-width: 100%;
+  margin-inline-end: 0;
 }
 
-.blackout-filters {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex: 1 1 620px;
-  gap: 16px;
+/* Vuetify 1.5 icons without a colour were rgba(0, 0, 0, 0.54) */
+.blackout-list .status-icon {
+  color: rgba(var(--v-theme-on-surface), 0.54);
+}
+
+/* the 1.5 search field started from the input's intrinsic width before growing */
+.blackout-list .v-card-title > .v-text-field {
+  flex-basis: 194px;
+}
+
+/* Vuetify 1.5 button toggle: 36px high, 40px buttons, faded when off */
+.blackout-list .status-toggle .v-btn {
   min-width: 0;
+  padding: 0 8px;
+  opacity: 0.4;
 }
 
-.blackout-status-filter {
-  flex: 0 0 auto;
-  background: transparent !important;
+.blackout-list .status-toggle .v-btn.v-btn--active {
+  opacity: 1;
 }
 
-.blackout-status-filter .v-btn {
-  width: 40px !important;
-  height: 40px !important;
-  min-width: 40px !important;
-  background: transparent !important;
+.blackout-list .status-toggle .v-btn:not(:last-child) {
+  border-inline-end: 1px solid transparent;
 }
 
-.blackout-search {
-  flex: 1 1 360px;
-  min-width: 240px;
-  max-width: 640px;
-}
-
-@media (max-width: 700px) {
-  .blackout-filters {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-  }
+.blackout-list .status-toggle .v-btn.v-btn--active:not(:last-child) {
+  border-inline-end-color: rgba(0, 0, 0, 0.26);
 }
 </style>

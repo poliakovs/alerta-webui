@@ -6,15 +6,15 @@
 </template>
 
 <script lang="ts">
-import { Options, Vue } from 'vue-property-decorator'
+import { defineComponent } from 'vue'
 import Manifest from '@/components/Manifest.vue'
 import Status from '@/components/Status.vue'
 
-@Options({
+export default defineComponent({
+  name: 'About',
   components: {
     Manifest,
     Status
   }
 })
-export default class About extends Vue {}
 </script>

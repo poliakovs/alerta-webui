@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="perm-list">
     <v-dialog
       v-model="dialog"
       max-width="500px"
@@ -7,52 +7,55 @@
       <v-form ref="form">
         <v-card>
           <v-card-title>
-            <span class="headline">
+            <span class="text-h5">
               {{ formTitle }}
             </span>
           </v-card-title>
 
           <v-card-text>
-            <v-container grid-list-md>
-              <v-layout wrap>
-                <v-flex
-                  xs12
-                  sm6
-                  md12
+            <v-container>
+              <v-row dense>
+                <v-col
+                  cols="12"
+                  sm="6"
+                  md="12"
                 >
                   <v-chip
-                    v-show="editedItem.match"
-                    close
-                    @click="editedItem.match = null"
+                    :model-value="!!editedItem.match"
+                    closable
+                    @click:close="editedItem.match = null"
                   >
                     <strong>{{ editedItem.match }}</strong>&nbsp;
                     <span>({{ $t('role') }})</span>
                   </v-chip>
-                </v-flex>
+                </v-col>
                 <v-text-field
                   v-model.trim="editedItem.match"
                   :label="$t('Role')"
                   :rules="[rules.required]"
                   required
                 />
-                <v-flex
-                  xs12
-                  sm6
-                  md12
+                <v-col
+                  cols="12"
+                  sm="6"
+                  md="12"
                 >
                   <v-autocomplete
                     :model-value="editedItem.scopes"
                     :items="allowedScopes"
                     :label="$t('Scopes')"
                     variant="solo"
+                    single-line
                     chips
                     clearable
+                    persistent-clear
                     multiple
                     @update:model-value="editedItem.scopes = $event || []"
                   >
                     <template #chip="{ props, item }">
                       <v-chip
                         v-bind="props"
+                        size="default"
                         closable
                       >
                         <strong>{{ item.raw }}</strong>&nbsp;
@@ -60,23 +63,23 @@
                       </v-chip>
                     </template>
                   </v-autocomplete>
-                </v-flex>
-              </v-layout>
+                </v-col>
+              </v-row>
             </v-container>
           </v-card-text>
 
           <v-card-actions>
             <v-spacer />
             <v-btn
-              color="blue darken-1"
-              flat
+              color="blue-darken-1"
+              variant="text"
               @click="close"
             >
               {{ $t('Cancel') }}
             </v-btn>
             <v-btn
-              color="blue darken-1"
-              flat
+              color="blue-darken-1"
+              variant="text"
               @click="validate"
             >
               {{ $t('Save') }}
@@ -87,12 +90,12 @@
     </v-dialog>
 
     <v-card>
-      <v-card-title class="title">
+      <v-card-title class="text-h6">
         {{ $t('Permissions') }}
         <v-spacer />
-        <v-flex
-          xs3
-          class="mr-3 pt-3"
+        <v-col
+          cols="3"
+          class="pa-0 mr-4 pt-6"
         >
           <v-autocomplete
             :model-value="wantScopes"
@@ -105,6 +108,7 @@
             <template #chip="{ props, item }">
               <v-chip
                 v-bind="props"
+                size="default"
                 closable
               >
                 <strong>{{ item.raw }}</strong>&nbsp;
@@ -112,109 +116,113 @@
               </v-chip>
             </template>
           </v-autocomplete>
-        </v-flex>
-        <v-flex xs6>
+        </v-col>
+        <v-col
+          cols="6"
+          class="pa-0"
+        >
           <v-text-field
             v-model="search"
-            append-icon="search"
+            append-inner-icon="search"
             :label="$t('Search')"
             single-line
             hide-details
           />
-        </v-flex>
+        </v-col>
       </v-card-title>
 
       <v-data-table
+        v-model:page="page"
+        v-model:items-per-page="itemsPerPage"
+        v-model:sort-by="sortBy"
         :headers="headers"
-        :items="perms"
-        :rows-per-page-items="rowsPerPageItems"
-        :pagination.sync="pagination"
+        :items="filteredPerms"
+        :items-per-page-options="rowsPerPageItems"
         class="px-2"
         :search="search"
-        :custom-filter="customFilter"
         :loading="isLoading"
         must-sort
-        sort-icon="arrow_drop_down"
       >
-        <template
-          #items="props"
-        >
-          <td>
-            <v-chip small>
-              <strong>{{ props.item.match }}</strong>&nbsp;
-              <span>({{ $t('role') }})</span>
-            </v-chip>
-            <v-tooltip top>
-              <template #activator="{ props: tooltipProps }">
+        <template #item="{ item }">
+          <tr>
+            <td>
+              <v-chip size="small">
+                <strong>{{ item.match }}</strong>&nbsp;
+                <span>({{ $t('role') }})</span>
+              </v-chip>
+              <v-tooltip
+                v-if="systemRoles.includes(item.match)"
+                location="top"
+              >
+                <template #activator="{ props }">
+                  <v-icon
+                    v-bind="props"
+                    class="perm-list__icon"
+                    size="small"
+                  >
+                    lock
+                  </v-icon>
+                </template>
+                <span>{{ $t('SystemRole') }}</span>
+              </v-tooltip>
+            </td>
+            <td>
+              <v-chip
+                v-for="scope in item.scopes"
+                :key="scope"
+                size="small"
+              >
+                <strong>{{ scope }}</strong>&nbsp;
+                <span>({{ $t('scope') }})</span>
+              </v-chip>
+            </td>
+            <td class="text-no-wrap">
+              <v-btn
+                v-has-perms.disable="'admin:perms'"
+                icon
+                variant="text"
+                class="btn--plain mr-0"
+                :disabled="systemRoles.includes(item.match)"
+                @click="editItem(item)"
+              >
                 <v-icon
-                  v-if="systemRoles.includes(props.item.match)"
-                  v-bind="tooltipProps"
-                  small
+                  size="small"
+                  color="grey-darken-3"
                 >
-                  lock
+                  edit
                 </v-icon>
-              </template>
-              <span>{{ $t('SystemRole') }}</span>
-            </v-tooltip>
-          </td>
-          <td>
-            <v-chip
-              v-for="scope in props.item.scopes"
-              :key="scope"
-              small
-            >
-              <strong>{{ scope }}</strong>&nbsp;
-              <span>({{ $t('scope') }})</span>
-            </v-chip>
-          </td>
-          <td class="text-no-wrap">
-            <v-btn
-              v-has-perms.disable="'admin:perms'"
-              icon
-              class="btn--plain mr-0"
-              :disabled="systemRoles.includes(props.item.match)"
-              @click="editItem(props.item)"
-            >
-              <v-icon
-                small
-                color="grey darken-3"
+              </v-btn>
+              <v-btn
+                v-has-perms.disable="'admin:perms'"
+                icon
+                variant="text"
+                class="btn--plain mx-0"
+                :disabled="systemRoles.includes(item.match)"
+                @click="deleteItem(item)"
               >
-                edit
-              </v-icon>
-            </v-btn>
-            <v-btn
-              v-has-perms.disable="'admin:perms'"
-              icon
-              class="btn--plain mx-0"
-              :disabled="systemRoles.includes(props.item.match)"
-              @click="deleteItem(props.item)"
-            >
-              <v-icon
-                small
-                color="grey darken-3"
-              >
-                delete
-              </v-icon>
-            </v-btn>
-          </td>
+                <v-icon
+                  size="small"
+                  color="grey-darken-3"
+                >
+                  delete
+                </v-icon>
+              </v-btn>
+            </td>
+          </tr>
         </template>
-        <template slot="no-data">
+        <template #no-data>
           <v-alert
-            :value="true"
             color="error"
             icon="warning"
           >
-            {{ $t('NoDisplay') }}
+            <template v-if="perms.length">
+              {{ $t('SearchNoResult1') }} "{{ search }}" {{ $t('SearchNoResult2') }}
+            </template>
+            <template v-else>
+              {{ $t('NoDisplay') }}
+            </template>
           </v-alert>
         </template>
-        <v-alert
-          slot="no-results"
-          :value="true"
-          color="error"
-          icon="warning"
-        >
-          {{ $t('SearchNoResult1') }} "{{ search }}" {{ $t('SearchNoResult2') }}
-        </v-alert>
       </v-data-table>
     </v-card>
 
@@ -226,7 +234,7 @@
 </template>
 
 <script>
-import ListButtonAdd from './lib/ListButtonAdd'
+import ListButtonAdd from './lib/ListButtonAdd.vue'
 import i18n from '@/plugins/i18n'
 import utils from '@/common/utils'
 
@@ -235,22 +243,18 @@ export default {
     ListButtonAdd
   },
   data: () => ({
-    descending: true,
     page: 1,
-    rowsPerPageItems: [10, 20, 30, 40, 50],
-    pagination: {
-      sortBy: 'match',
-      rowsPerPage: 20
-    },
-    // totalItems: number,
+    itemsPerPage: 20,
+    sortBy: [{ key: 'match', order: 'asc' }],
+    rowsPerPageItems: [10, 20, 30, 40, 50, 100, { value: -1, title: 'All' }],
     search: '',
     systemRoles: ['admin', 'user', 'guest'],
     wantScopes: [],
     dialog: false,
     headers: [
-      { text: i18n.t('Role'), value: 'match' },
-      { text: i18n.t('Scopes'), value: 'scopes' },
-      { text: i18n.t('Actions'), value: 'name', sortable: false }
+      { title: i18n.t('Role'), key: 'match' },
+      { title: i18n.t('Scopes'), key: 'scopes' },
+      { title: i18n.t('Actions'), key: 'actions', sortable: false }
     ],
     editedId: null,
     editedItem: {
@@ -268,6 +272,10 @@ export default {
   computed: {
     perms() {
       return this.$store.state.perms.permissions
+    },
+    filteredPerms() {
+      if (!this.wantScopes.length) return this.perms
+      return this.perms.filter(item => item.scopes.some(x => this.wantScopes.includes(x)))
     },
     scopes() {
       return this.$store.state.perms.scopes
@@ -313,17 +321,6 @@ export default {
     filterByScopes(scopes) {
       this.wantScopes = scopes
     },
-    customFilter(items, search, filter) {
-      items = items.filter(item =>
-        this.wantScopes.length > 0 ? item.scopes.some(x => this.wantScopes.includes(x)) : item
-      )
-
-      if (search.trim() === '') return items
-
-      return items.filter(i => (
-        Object.keys(i).some(j => filter(i[j], search))
-      ))
-    },
     editItem(item) {
       this.editedId = item.id
       this.editedItem = {
@@ -339,13 +336,13 @@ export default {
     close() {
       this.dialog = false
       setTimeout(() => {
-        this.$refs.form.reset()
+        this.$refs.form?.reset()
         this.editedItem = Object.assign({}, this.defaultItem)
         this.editedId = null
       }, 300)
     },
     async validate() {
-      const {valid} = await this.$refs.form.validate()
+      const { valid } = await this.$refs.form.validate()
       if (valid) {
         this.$refs.form.resetValidation()
         this.save()
@@ -369,4 +366,14 @@ export default {
 }
 </script>
 
-<style></style>
+<style scoped>
+/* Vuetify 1.5 colour for icons outside buttons */
+.perm-list__icon {
+  color: rgba(var(--v-theme-on-surface), 0.54);
+}
+
+/* chips inside the select fields keep the 32px Vuetify 1.5 size */
+.v-field .v-chip {
+  --v-chip-height: 32px;
+}
+</style>

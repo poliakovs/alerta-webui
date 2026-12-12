@@ -4,100 +4,94 @@
       v-model="listbox"
       max-width="500px"
     >
-      <v-form ref="form">
+      <v-form ref="usersForm">
         <v-card>
           <v-card-title>
-            <span class="headline">
+            <span class="text-h5">
               {{ $t('AddRemoveUsers') }}
             </span>
           </v-card-title>
 
           <v-card-text>
-            <v-container grid-list-md>
-              <v-layout wrap>
-                <v-flex
-                  xs9
-                >
+            <v-container>
+              <v-row dense>
+                <v-col cols="9">
                   <v-autocomplete
                     v-model="selected"
                     :disabled="isLoading"
                     :items="allUsers"
                     autofocus
-                    box
+                    variant="filled"
                     chips
                     :label="$t('Addusers')"
-                    item-text="name"
+                    item-title="name"
                     item-value="id"
-                    @change="addUser"
+                    @update:model-value="addUser"
                   >
-                    <template #selection="data">
+                    <template #chip="{ props, item }">
                       <v-chip
-                        :selected="data.selected"
-                        close
-                        class="chip--select-multi"
-                        @input="removeUser(data.item)"
+                        v-bind="props"
+                        size="default"
+                        closable
+                        @click:close="removeUser(item.raw.id)"
                       >
                         <v-icon>person</v-icon>
-                        {{ data.item.name }}
+                        {{ item.raw.name }}
                       </v-chip>
                     </template>
-                    <template #item="data">
-                      <template v-if="typeof data.item !== 'object'">
-                        <v-list-tile-content v-text="data.item" />
-                      </template>
-                      <template v-else>
-                        <v-list-tile-avatar>
-                          <v-icon>person</v-icon>
-                        </v-list-tile-avatar>
-                        <v-list-tile-content>
-                          <v-list-tile-title v-html="data.item.name" />
-                          <v-list-tile-sub-title v-html="data.item.email" />
-                        </v-list-tile-content>
-                      </template>
+                    <template #item="{ props, item }">
+                      <v-list-item
+                        v-bind="props"
+                        :subtitle="item.raw.email"
+                      >
+                        <template #prepend>
+                          <v-avatar>
+                            <v-icon>person</v-icon>
+                          </v-avatar>
+                        </template>
+                      </v-list-item>
                     </template>
                   </v-autocomplete>
-                </v-flex>
-              </v-layout>
+                </v-col>
+              </v-row>
             </v-container>
           </v-card-text>
 
-          <v-card-title primary-title>
+          <v-card-title class="pt-6">
             <div>
-              <div class="headline">
+              <div class="text-h5">
                 {{ groupName }}
               </div>
               <span>{{ $t('UsersInGroup') }}</span>
             </div>
           </v-card-title>
 
-          <v-list>
-            <v-list-tile
+          <v-list class="group-users">
+            <v-list-item
               v-for="item in groupUsers"
               :key="item.id"
-              avatar
+              :title="item.name"
+              :subtitle="item.login"
               @click="removeUser(item.id)"
             >
-              <v-list-tile-avatar>
-                <v-icon>person</v-icon>
-              </v-list-tile-avatar>
-              <v-list-tile-content>
-                <v-list-tile-title v-html="item.name" />
-                <v-list-tile-sub-title v-html="item.login" />
-              </v-list-tile-content>
-
-              <v-list-tile-action>
+              <template #prepend>
+                <v-avatar>
+                  <v-icon>person</v-icon>
+                </v-avatar>
+              </template>
+              <template #append>
                 <v-icon>
                   {{ item.status == 'active' ? 'remove_circle' : 'remove_circle_outline' }}
                 </v-icon>
-              </v-list-tile-action>
-            </v-list-tile>
+              </template>
+            </v-list-item>
           </v-list>
 
           <v-card-actions>
             <v-spacer />
             <v-btn
-              color="blue darken-1"
-              flat
+              color="blue-darken-1"
+              variant="text"
               @click="close"
             >
               Close
@@ -114,58 +108,56 @@
       <v-form ref="form">
         <v-card>
           <v-card-title>
-            <span class="headline">
+            <span class="text-h5">
               {{ formTitle }}
             </span>
           </v-card-title>
 
           <v-card-text>
-            <v-container grid-list-md>
-              <v-layout wrap>
-                <v-flex
-                  xs12
-                  sm6
-                  md12
+            <v-container>
+              <v-row dense>
+                <v-col
+                  cols="12"
+                  sm="6"
+                  md="12"
                 >
                   <v-chip
-                    v-show="editedItem.name"
-                    close
-                    @click="editedItem.name = null"
+                    :model-value="!!editedItem.name"
+                    closable
+                    @click:close="editedItem.name = null"
                   >
                     <strong>{{ editedItem.name }}</strong>&nbsp;
                     <span>({{ $t('group') }})</span>
                   </v-chip>
-                </v-flex>
+                </v-col>
                 <v-text-field
                   v-model.trim="editedItem.name"
                   :label="$t('Group')"
                   :rules="[rules.required]"
                   required
                 />
-                <v-flex
-                  xs12
-                >
+                <v-col cols="12">
                   <v-text-field
                     v-model.trim="editedItem.text"
                     :label="$t('Description')"
                   />
-                </v-flex>
-              </v-layout>
+                </v-col>
+              </v-row>
             </v-container>
           </v-card-text>
 
           <v-card-actions>
             <v-spacer />
             <v-btn
-              color="blue darken-1"
-              flat
+              color="blue-darken-1"
+              variant="text"
               @click="close"
             >
               {{ $t('Cancel') }}
             </v-btn>
             <v-btn
-              color="blue darken-1"
-              flat
+              color="blue-darken-1"
+              variant="text"
               @click="validate"
             >
               {{ $t('Save') }}
@@ -176,12 +168,12 @@
     </v-dialog>
 
     <v-card>
-      <v-card-title class="title">
+      <v-card-title class="text-h6">
         {{ $t('Groups') }}
         <v-spacer />
         <v-text-field
           v-model="search"
-          append-icon="search"
+          append-inner-icon="search"
           :label="$t('Search')"
           single-line
           hide-details
@@ -189,85 +181,85 @@
       </v-card-title>
 
       <v-data-table
+        v-model:page="page"
+        v-model:items-per-page="itemsPerPage"
+        v-model:sort-by="sortBy"
         :headers="headers"
         :items="groups"
-        :rows-per-page-items="rowsPerPageItems"
-        :pagination.sync="pagination"
+        :items-per-page-options="rowsPerPageItems"
         class="px-2"
         :search="search"
         :loading="isLoading"
         must-sort
-        sort-icon="arrow_drop_down"
       >
-        <template
-          #items="props"
-        >
-          <td>{{ props.item.name }}</td>
-          <td class="text-xs-left">
-            {{ props.item.text }}
-          </td>
-          <td>
-            {{ props.item.count }}
-          </td>
-          <td class="text-no-wrap">
-            <v-btn
-              v-has-perms.disable="'admin:groups'"
-              icon
-              class="btn--plain mr-0"
-              @click="editItem(props.item)"
-            >
-              <v-icon
-                small
-                color="grey darken-3"
+        <template #item="{ item }">
+          <tr>
+            <td>{{ item.name }}</td>
+            <td class="text-left">
+              {{ item.text }}
+            </td>
+            <td>
+              {{ item.count }}
+            </td>
+            <td class="text-no-wrap">
+              <v-btn
+                v-has-perms.disable="'admin:groups'"
+                icon
+                variant="text"
+                class="btn--plain mr-0"
+                @click="editItem(item)"
               >
-                edit
-              </v-icon>
-            </v-btn>
-            <v-btn
-              v-has-perms.disable="'admin:groups'"
-              icon
-              class="btn--plain mr-0"
-              @click="addRemoveUsers(props.item)"
-            >
-              <v-icon
-                small
-                color="grey darken-3"
+                <v-icon
+                  size="small"
+                  color="grey-darken-3"
+                >
+                  edit
+                </v-icon>
+              </v-btn>
+              <v-btn
+                v-has-perms.disable="'admin:groups'"
+                icon
+                variant="text"
+                class="btn--plain mr-0"
+                @click="addRemoveUsers(item)"
               >
-                person_add
-              </v-icon>
-            </v-btn>
-            <v-btn
-              v-has-perms.disable="'admin:groups'"
-              icon
-              class="btn--plain mx-0"
-              @click="deleteItem(props.item)"
-            >
-              <v-icon
-                small
-                color="grey darken-3"
+                <v-icon
+                  size="small"
+                  color="grey-darken-3"
+                >
+                  person_add
+                </v-icon>
+              </v-btn>
+              <v-btn
+                v-has-perms.disable="'admin:groups'"
+                icon
+                variant="text"
+                class="btn--plain mx-0"
+                @click="deleteItem(item)"
               >
-                delete
-              </v-icon>
-            </v-btn>
-          </td>
+                <v-icon
+                  size="small"
+                  color="grey-darken-3"
+                >
+                  delete
+                </v-icon>
+              </v-btn>
+            </td>
+          </tr>
         </template>
-        <template slot="no-data">
+        <template #no-data>
           <v-alert
-            :value="true"
             color="error"
             icon="warning"
           >
-            {{ $t('NoDisplay') }}
+            <template v-if="groups.length">
+              {{ $t('SearchNoResult1') }} "{{ search }}" {{ $t('SearchNoResult2') }}
+            </template>
+            <template v-else>
+              {{ $t('NoDisplay') }}
+            </template>
           </v-alert>
         </template>
-        <v-alert
-          slot="no-results"
-          :value="true"
-          color="error"
-          icon="warning"
-        >
-          {{ $t('SearchNoResult1') }} "{{ search }}" {{ $t('SearchNoResult2') }}
-        </v-alert>
       </v-data-table>
     </v-card>
 
@@ -280,37 +272,31 @@
 </template>
 
 <script>
-import ListButtonAdd from './lib/ListButtonAdd'
+import ListButtonAdd from './lib/ListButtonAdd.vue'
 import i18n from '@/plugins/i18n'
 
 export default {
   components: {
     ListButtonAdd
   },
-  data: vm => ({
-    descending: true,
+  data: () => ({
     page: 1,
-    rowsPerPageItems: [10, 20, 30, 40, 50],
-    pagination: {
-      sortBy: 'name',
-      rowsPerPage: 20
-    },
-    // totalItems: number,
+    itemsPerPage: 20,
+    sortBy: [{ key: 'name', order: 'asc' }],
+    rowsPerPageItems: [10, 20, 30, 40, 50, 100, { value: -1, title: 'All' }],
     search: '',
     dialog: false,
     headers: [
-      { text: i18n.t('Name'), value: 'name' },
-      { text: i18n.t('Description'), value: 'text' },
-      { text: i18n.t('NumberUsers'), value: 'count' },
-      { text: i18n.t('Actions'), value: 'actions', sortable: false }
+      { title: i18n.t('Name'), key: 'name' },
+      { title: i18n.t('Description'), key: 'text' },
+      { title: i18n.t('NumberUsers'), key: 'count' },
+      { title: i18n.t('Actions'), key: 'actions', sortable: false }
     ],
     editedId: null,
     editedItem: {
       name: null,
       text: ''
     },
-    menu1: false,
-    menu2: false,
     defaultItem: {
       name: null,
       text: ''
@@ -381,7 +367,7 @@ export default {
       this.dialog = false
       this.listbox = false
       setTimeout(() => {
-        this.$refs.form.reset()
+        this.$refs.form?.reset()
         this.editedItem = Object.assign({}, this.defaultItem)
         this.editedId = null
         this.groupId = null
@@ -389,8 +375,9 @@ export default {
         this.$store.dispatch('groups/clearGroupUsers')
       }, 300)
     },
-    validate() {
-      if (this.$refs.form.validate()) {
+    async validate() {
+      const { valid } = await this.$refs.form.validate()
+      if (valid) {
         this.$refs.form.resetValidation()
         this.save()
       }
@@ -416,9 +403,9 @@ export default {
       this.listbox = true
     },
     addUser(userId) {
+      if (!userId) return
       this.$store.dispatch('groups/addUserToGroup', [this.groupId, userId])
       setTimeout(() => {
-        this.$refs.form.reset()
         this.selected = null
       }, 300)
     },
@@ -430,7 +417,7 @@ export default {
 </script>
 
 <style scoped>
-.v-list {
+.group-users {
   height: 400px;
   overflow-y: auto;
 }

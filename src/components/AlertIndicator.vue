@@ -8,7 +8,7 @@
       :style="{ 'background-color': severityColor(maxSeverity) }"
     >
       <div
-        class="text-uppercase text-xs-center py-2"
+        class="text-uppercase text-center py-2"
       >
         {{ title }}
       </div>
@@ -18,28 +18,27 @@
       class="pa-0 mx-0"
       :style="{ 'background-color': isDark ? '' : '#F5F5F5' }"
     >
-      <v-layout>
-        <v-flex>
+      <div class="d-flex flex-grow-1">
+        <div class="flex-grow-1">
           <div
             class="counts-container"
           >
-            <v-layout
+            <div
               v-if="counts"
-              align-start
-              justify-space-between
+              class="d-flex align-start justify-space-between"
             >
               <div
                 v-for="severity in $config.indicators.severity"
                 :key="severity"
-                class="count text-xs-center py-2"
+                class="count text-center py-2"
                 :style="{ 'background-color': severityColor(severity) }"
               >
                 {{ counts[severity] || 0 }}
               </div>
-            </v-layout>
+            </div>
           </div>
-        </v-flex>
-      </v-layout>
+        </div>
+      </div>
     </v-card-actions>
   </v-card>
 </template>
@@ -90,7 +89,7 @@ export default {
     this.cancelTimer()
     this.refreshCounts()
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.cancelTimer()
   },
   methods: {
@@ -156,14 +155,17 @@ export default {
 </script>
 
 <style scoped>
-.alert-indicator .v-card__text div {
+.alert-indicator .v-card-text div {
   height: 34px;
   font-weight: bold;
   font-family: 'Sintony', sans-serif;
   font-size: 14px;
   vertical-align: middle;
 }
-.alert-indicator .v-card__actions div {
+.alert-indicator .v-card-actions {
+  min-height: 34px;
+}
+.alert-indicator .v-card-actions div {
   height: 34px;
   font-family: 'Sintony', sans-serif;
   font-size: 14px;

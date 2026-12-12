@@ -5,13 +5,13 @@
 </template>
 
 <script lang="ts">
-import { Options, Vue } from 'vue-property-decorator'
+import { defineComponent } from 'vue'
 import GroupList from '@/components/GroupList.vue'
 
-@Options({
+export default defineComponent({
+  name: 'Groups',
   components: {
     GroupList
   }
 })
-export default class Groups extends Vue {}
 </script>
