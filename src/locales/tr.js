@@ -21,6 +21,7 @@ export const tr = {
   APIKeys: 'API Anahtarları',
   Labels: 'Etiketler',
   Searches: 'Aramalar',
+  SaveSearch: 'Aramayı kaydet',
   Reports: 'Raporlar',
   More: 'Daha Fazla',
   Settings: 'Ayarlar',

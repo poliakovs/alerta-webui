@@ -823,7 +823,7 @@ export default {
   flex: none;
 }
 
-.label {
+.alert-table .label {
   font-weight: bold;
   line-height: 14px;
   color: #ffffff;
@@ -833,37 +833,37 @@ export default {
   background-color: #999999;
 }
 
-.label {
+.alert-table .label {
   padding: 1px 4px 2px;
   -webkit-border-radius: 3px;
   -moz-border-radius: 3px;
   border-radius: 3px;
 }
 
-.label-critical {
+.alert-table .label-critical {
   background-color: #b94a48;
 }
 
-.label-major {
+.alert-table .label-major {
   background-color: #f89406;
 }
 
-.label-minor {
+.alert-table .label-minor {
   background-color: #ffd700;
 }
 
-.label-warning {
+.alert-table .label-warning {
   background-color: #3a87ad;
 }
 
-.label-normal,
-.label-cleared,
-.label-ok,
-.label-informational {
+.alert-table .label-normal,
+.alert-table .label-cleared,
+.alert-table .label-ok,
+.alert-table .label-informational {
   background-color: #468847;
 }
 
-.label-inverse {
+.alert-table .label-inverse {
   background-color: #333333;
 }
 

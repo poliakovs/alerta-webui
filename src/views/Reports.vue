@@ -71,11 +71,6 @@ export default {
 </script>
 
 <style scoped>
-/* the filter drawer is absolutely positioned over the report cards */
-.reports {
-  position: relative;
-}
-
 /* same width as the xs1 flex column used with Vuetify 1.5 */
 .report-page-size {
   flex: 0 0 8.333333%;

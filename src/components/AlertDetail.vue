@@ -1155,7 +1155,7 @@ export default {
 </script>
 
 <style>
-.label {
+.alert-detail .label {
   font-size: 13px;
   font-weight: bold;
   line-height: 14px;
@@ -1166,37 +1166,37 @@ export default {
   background-color: #999999;
 }
 
-.label {
+.alert-detail .label {
   padding: 1px 4px 2px;
   -webkit-border-radius: 3px;
   -moz-border-radius: 3px;
   border-radius: 3px;
 }
 
-.label-critical {
+.alert-detail .label-critical {
   background-color: #b94a48;
 }
 
-.label-major {
+.alert-detail .label-major {
   background-color: #f89406;
 }
 
-.label-minor {
+.alert-detail .label-minor {
   background-color: #ffd700;
 }
 
-.label-warning {
+.alert-detail .label-warning {
   background-color: #3a87ad;
 }
 
-.label-normal,
-.label-cleared,
-.label-ok,
-.label-informational {
+.alert-detail .label-normal,
+.alert-detail .label-cleared,
+.alert-detail .label-ok,
+.alert-detail .label-informational {
   background-color: #468847;
 }
 
-.label-inverse {
+.alert-detail .label-inverse {
   background-color: #333333;
 }
 

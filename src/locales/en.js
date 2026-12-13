@@ -21,6 +21,7 @@ export const en = {
   APIKeys: 'API Keys',
   Labels: 'Labels',
   Searches: 'Searches',
+  SaveSearch: 'Save search',
   Reports: 'Reports',
   More: 'More',
   Settings: 'Settings',

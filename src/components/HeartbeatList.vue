@@ -21,7 +21,7 @@
               <v-icon>check_circle</v-icon>
             </v-btn>
           </template>
-          <span>{{ $t('OK') }}</span>
+          <span>{{ $t('OK') }} ({{ statusCounts.ok }})</span>
         </v-tooltip>
         <v-tooltip location="bottom">
           <template #activator="{ props }">
@@ -32,7 +32,7 @@
               <v-icon>access_time</v-icon>
             </v-btn>
           </template>
-          <span>{{ $t('Slow') }}</span>
+          <span>{{ $t('Slow') }} ({{ statusCounts.slow }})</span>
         </v-tooltip>
         <v-tooltip location="bottom">
           <template #activator="{ props }">
@@ -43,7 +43,7 @@
               <v-icon>timer_off</v-icon>
             </v-btn>
           </template>
-          <span>{{ $t('Expired') }}</span>
+          <span>{{ $t('Expired') }} ({{ statusCounts.expired }})</span>
         </v-tooltip>
       </v-btn-toggle>
       <v-spacer />
@@ -188,6 +188,14 @@ export default {
     heartbeats() {
       return this.$store.state.heartbeats.heartbeats.filter(hb => !this.status || this.status.includes(hb.status))
     },
+    // shown in the status toggle tooltips, so an empty status explains an unchanged list
+    statusCounts() {
+      const counts = {ok: 0, slow: 0, expired: 0}
+      this.$store.state.heartbeats.heartbeats.forEach(hb => {
+        if (hb.status in counts) counts[hb.status]++
+      })
+      return counts
+    },
     computedHeaders() {
       return this.headers.filter(h => !this.$config.customer_views ? h.key != 'customer' : true)
     },
@@ -250,7 +258,7 @@ export default {
   border-inline-end-color: rgba(0, 0, 0, 0.26);
 }
 
-.label {
+.heartbeat-list .label {
   font-size: 13px;
   font-weight: bold;
   line-height: 14px;
@@ -261,22 +269,22 @@ export default {
   background-color: #999999;
 }
 
-.label {
+.heartbeat-list .label {
   padding: 1px 4px 2px;
   -webkit-border-radius: 3px;
   -moz-border-radius: 3px;
   border-radius: 3px;
 }
 
-.label-expired {
+.heartbeat-list .label-expired {
   background-color: #b94a48;
 }
 
-.label-slow {
+.heartbeat-list .label-slow {
   background-color: #3a87ad;
 }
 
-.label-ok {
+.heartbeat-list .label-ok {
   background-color: #468847;
 }
 </style>

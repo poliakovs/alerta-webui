@@ -5,6 +5,15 @@
  * the component that needs them.
  */
 
+/*
+ * Vuetify 1.5 positioned .v-content__wrap, so the absolute filter drawers on
+ * the Alerts and Reports pages ran the full height of the content area. In
+ * Vuetify 3 that wrapper is gone; position v-main instead.
+ */
+.v-main {
+  position: relative;
+}
+
 /* Base typography: 14px Roboto, line-height 1.5 */
 .v-application {
   font-family: Roboto, sans-serif;
@@ -72,6 +81,10 @@
   font-weight: 500;
   letter-spacing: 0.02em;
   margin-inline-start: 6px;
+}
+/* 1.5 only indented a title that followed something (:not(:first-child)) */
+.v-toolbar__content > .v-toolbar-title:first-child {
+  margin-inline-start: 0;
 }
 
 /* Tabs */

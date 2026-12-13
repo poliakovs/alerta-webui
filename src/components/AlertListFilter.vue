@@ -4,6 +4,7 @@
     absolute
     temporary
     :scrim="false"
+    elevation="0"
     disable-resize-watcher
     :width="$vuetify.display.xs ? $vuetify.display.width : 360"
     location="right"

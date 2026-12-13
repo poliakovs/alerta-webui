@@ -437,11 +437,6 @@ export default {
 
 
 <style>
-/* containing block for the absolute filter drawer (AlertListFilter) */
-.alerts {
-  position: relative;
-}
-
 /* Vuetify 1.5 gave these buttons a 6px 8px margin */
 .alerts > .v-tabs .tab-bar-btn {
   align-self: center;

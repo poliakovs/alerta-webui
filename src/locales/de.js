@@ -20,6 +20,7 @@ export const de = {
   Permissions: 'Berechtigungen',
   APIKeys: 'API Keys',
   Searches: 'Searches',
+  SaveSearch: 'Suche speichern',
   Labels: 'Labels',
   Reports: 'Berichte',
   More: 'Mehr',

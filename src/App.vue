@@ -151,18 +151,24 @@
           @change="submitSearch(searchText)"
           @click:clear="clearSearch"
         >
-          <template #append>
+          <!-- saved searches live in the user's profile, so the pin needs a login -->
+          <template
+            v-if="isLoggedIn"
+            #append
+          >
             <v-tooltip location="bottom">
               <template #activator="{ props }">
                 <v-icon
                   v-bind="props"
-                  :aria-label="$t('Save')"
+                  :aria-label="$t('SaveSearch')"
+                  :color="isSearchSaved ? 'primary' : undefined"
+                  :class="{ 'search-pin--empty': !searchText, 'search-pin--saved': isSearchSaved }"
                   @click="saveSearch"
                 >
                   push_pin
                 </v-icon>
               </template>
-              <span>{{ $t('Save') }}</span>
+              <span>{{ $t('SaveSearch') }}</span>
             </v-tooltip>
           </template>
         </v-text-field>
@@ -682,6 +688,9 @@ export default {
     isLoggedIn() {
       return this.$store.getters['auth/isLoggedIn']
     },
+    isSearchSaved() {
+      return !!this.searchText && this.$store.getters.getUserQueries.some(q => q.q === this.searchText)
+    },
     isAuthRequired() {
       return this.$config.auth_required
     },
@@ -887,6 +896,16 @@ export default {
 /* Vuetify 1.5 gave the solo field a wide intrinsic basis next to the spacers */
 .toolbar-search {
   flex: 1 1 270px;
+}
+
+/* nothing to save until a search is entered; stays hoverable for its tooltip */
+.toolbar-search .search-pin--empty {
+  opacity: 0.38;
+}
+
+/* the current search is already one of the saved searches */
+.toolbar-search .search-pin--saved {
+  opacity: 1;
 }
 
 /* Vuetify 1.5 marked the current page with primary text only, no background */
